@@ -139,6 +139,10 @@ public sealed class AppHost
                 ApplyIdle();
                 break;
 
+            case "show":
+                Application.Current.Dispatcher.InvokeAsync(() => ShowWindow());
+                break;
+
             case "quit":
             case "shutdown":
             case "reboot":

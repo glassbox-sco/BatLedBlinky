@@ -24,7 +24,9 @@ A Windows 11 tray app that lights RGB arcade buttons on an **Ultimarc I-PAC Ulti
 ## Setup
 
 1. Download `IpacLed-win-x64.zip` from the latest GitHub Actions run (Actions tab, then the `build` run, then Artifacts) or from Releases, and unzip it anywhere permanent.
-2. Get **PacDrive64.dll** from [Ultimarc's SDK](https://www.ultimarc.com/programmers-page) and put it next to `IpacLed.exe` (or enter its path in the app). It is not included in this repo.
+2. Get **PacDrive64.dll** and put it next to `IpacLed.exe` (or enter its path in the app). It is not included in this repo. Two sources:
+   - Ultimarc's own SDK: https://www.ultimarc.com/PacDriveSDK.zip (listed on [their programming page](https://www.ultimarc.com/programmers-page)).
+   - The MIT-licensed [PacDriveSDK repo](https://github.com/benbaker76/PacDriveSDK) by the SDK's developer: `dlls/PacDrive64.dll`. Use the 64-bit file, since this app is 64-bit.
 3. Close Ultimarc's own LED software and LEDBlinky if they are running, so nothing else is talking to the board.
 4. Run `IpacLed.exe`. **Status & setup** should say it is connected to the I-PAC Ultimate I/O.
 5. **Wiring** tab: use *Quick fill* if your buttons are wired in order, otherwise the *Channel scanner*. Use *Flash R-G-B-white* on each row to check it.

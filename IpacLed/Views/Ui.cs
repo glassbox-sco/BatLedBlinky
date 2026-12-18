@@ -9,11 +9,12 @@ namespace IpacLed.Views;
 
 internal static class Ui
 {
-    public static Button Btn(string text, RoutedEventHandler onClick, double width = 0)
+    /// <summary>onClick may be null when the caller attaches its own handler afterwards (WPF throws on a null handler).</summary>
+    public static Button Btn(string text, RoutedEventHandler? onClick, double width = 0)
     {
         var b = new Button { Content = text, Margin = new Thickness(4), Padding = new Thickness(10, 4, 10, 4) };
         if (width > 0) b.Width = width;
-        b.Click += onClick;
+        if (onClick != null) b.Click += onClick;
         return b;
     }
 

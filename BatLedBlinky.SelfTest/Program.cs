@@ -171,11 +171,37 @@ public static class Program
             Console.WriteLine("About info");
             var ver = AppInfo.GetVersion(typeof(AppInfo).Assembly);
             Check(System.Text.RegularExpressions.Regex.IsMatch(ver, @"^\d+\.\d+\.\d+$"), "version looks like 1.2.3 (got " + ver + ")");
-            Check(ver == "0.1.4", "version comes from Directory.Build.props (0.1.4)");
+            Check(ver == "0.1.5", "version comes from Directory.Build.props (0.1.5)");
             Check(AppInfo.Author == "Calum Roberts" && AppInfo.YearMade == 2026, "author and year are set");
             Check(AppInfo.Copyright == "\u00a9 2026 Calum Roberts", "copyright line");
             Check(AppInfo.Name == "BatLedBlinky", "app name");
             Check(AppInfo.IssuesUrl.EndsWith("/issues") && AppInfo.RepositoryUrl.StartsWith("https://github.com/"), "links look right");
+
+            Console.WriteLine("Update check");
+            Check(UpdateChecker.IsNewer("v0.1.5", "0.1.4"), "v0.1.5 is newer than 0.1.4");
+            Check(UpdateChecker.IsNewer("0.2.0", "0.1.9"), "0.2.0 is newer than 0.1.9");
+            Check(UpdateChecker.IsNewer("v1.0.0", "0.9.9"), "1.0.0 is newer than 0.9.9");
+            Check(!UpdateChecker.IsNewer("v0.1.4", "0.1.4"), "same version is not newer");
+            Check(!UpdateChecker.IsNewer("v0.1.3", "0.1.4"), "older version is not newer");
+            Check(!UpdateChecker.IsNewer("nonsense", "0.1.4"), "a tag that isn't a version is ignored");
+            Check(!UpdateChecker.IsNewer(null, "0.1.4"), "null tag is ignored");
+            Check(UpdateChecker.IsNewer("v0.1.10", "0.1.9"), "0.1.10 is newer than 0.1.9 (numbers, not text)");
+            Check(UpdateChecker.ApiUrl == "https://api.github.com/repos/glassbox-sco/BatLedBlinky/releases/latest", "API address");
+            var rel = UpdateChecker.ParseRelease("{\"tag_name\":\"v0.2.0\",\"html_url\":\"https://github.com/glassbox-sco/BatLedBlinky/releases/tag/v0.2.0\"}", "0.1.4");
+            Check(rel.Checked && rel.IsNewer && rel.LatestVersion == "0.2.0" && rel.Url.EndsWith("/tag/v0.2.0"), "newer release is reported");
+            var same = UpdateChecker.ParseRelease("{\"tag_name\":\"v0.1.4\",\"html_url\":\"https://github.com/x/y\"}", "0.1.4");
+            Check(same.Checked && !same.IsNewer, "same release is reported as up to date");
+            var evil = UpdateChecker.ParseRelease("{\"tag_name\":\"v9.0.0\",\"html_url\":\"https://evil.example/x\"}", "0.1.4");
+            Check(evil.IsNewer && evil.Url.StartsWith("https://github.com/glassbox-sco/"), "a non-GitHub link is replaced with the project's");
+            Check(!UpdateChecker.ParseRelease("not json", "0.1.4").Checked, "bad JSON means not checked");
+            Check(!UpdateChecker.ParseRelease("{}", "0.1.4").Checked, "no tag means not checked");
+            var ok = UpdateChecker.CheckAsync("0.1.4", new FakeHttp(System.Net.HttpStatusCode.OK, "{\"tag_name\":\"v0.3.0\"}")).GetAwaiter().GetResult();
+            Check(ok.Checked && ok.IsNewer && ok.LatestVersion == "0.3.0", "a successful response is read");
+            var nf = UpdateChecker.CheckAsync("0.1.4", new FakeHttp(System.Net.HttpStatusCode.NotFound, "{}")).GetAwaiter().GetResult();
+            Check(!nf.Checked, "404 (no releases yet) means not checked");
+            var off = UpdateChecker.CheckAsync("0.1.4", new FakeHttp(null, "")).GetAwaiter().GetResult();
+            Check(!off.Checked && !off.IsNewer, "no network means not checked, and no crash");
+            Check(new AppSettings().CheckForUpdates, "update check is on by default");
 
             Console.WriteLine("LEDBlinky path helper");
             var lbDir = Path.Combine(root, "LB");
@@ -200,5 +226,22 @@ public static class Program
         Console.WriteLine();
         Console.WriteLine($"{_passed} passed, {_failed} failed");
         return _failed == 0 ? 0 : 1;
+    }
+}
+
+sealed class FakeHttp : System.Net.Http.HttpMessageHandler
+{
+    readonly System.Net.HttpStatusCode? _status;
+    readonly string _body;
+    public FakeHttp(System.Net.HttpStatusCode? status, string body) { _status = status; _body = body; }
+
+    protected override System.Threading.Tasks.Task<System.Net.Http.HttpResponseMessage> SendAsync(
+        System.Net.Http.HttpRequestMessage request, System.Threading.CancellationToken cancellationToken)
+    {
+        if (_status == null) throw new System.Net.Http.HttpRequestException("offline");
+        return System.Threading.Tasks.Task.FromResult(new System.Net.Http.HttpResponseMessage(_status.Value)
+        {
+            Content = new System.Net.Http.StringContent(_body)
+        });
     }
 }

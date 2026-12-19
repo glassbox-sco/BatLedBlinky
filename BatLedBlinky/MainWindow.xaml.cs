@@ -81,6 +81,9 @@ public partial class MainWindow : Window
 
         Closing += (_, _) => SaveSettings();
 
+        UpdateCheckBox.IsChecked = _settings.CheckForUpdates;
+        if (_settings.CheckForUpdates) _ = RunUpdateCheck(manual: false);
+
         _loading = false;
         RefreshState(forceReloadConfig: true);
         RefreshLog();
@@ -457,6 +460,38 @@ public partial class MainWindow : Window
         AboutWebsiteButton.Tag = AppInfo.WebsiteUrl;
         AboutIssuesButton.Tag = AppInfo.IssuesUrl;
         FooterVersion.Text = "v" + AppInfo.Version;
+    }
+
+    async Task RunUpdateCheck(bool manual)
+    {
+        if (manual) UpdateStatus.Text = "Checking...";
+        var result = await UpdateChecker.CheckAsync(AppInfo.Version);
+
+        if (result.Checked && result.IsNewer)
+        {
+            UpdateText.Text = $"Version {result.LatestVersion} is available. You have {AppInfo.Version}.";
+            UpdateButton.Tag = result.Url;
+            UpdateBanner.Visibility = Visibility.Visible;
+            UpdateStatus.Text = $"Version {result.LatestVersion} is available.";
+        }
+        else if (manual)
+        {
+            UpdateStatus.Text = result.Checked
+                ? $"You're up to date (version {AppInfo.Version})."
+                : "Couldn't check just now. Are you online?";
+        }
+        else
+        {
+            UpdateStatus.Text = "";
+        }
+    }
+
+    void CheckNow_Click(object sender, RoutedEventArgs e) => _ = RunUpdateCheck(manual: true);
+
+    void UpdateCheck_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.CheckForUpdates = UpdateCheckBox.IsChecked == true;
+        SaveSettings();
     }
 
     static void OpenShell(string target)

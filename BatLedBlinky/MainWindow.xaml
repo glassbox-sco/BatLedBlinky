@@ -10,6 +10,7 @@
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
@@ -32,8 +33,18 @@
       </DockPanel>
     </Border>
 
+    <!-- New version notice (hidden until an update is found) -->
+    <Border x:Name="UpdateBanner" Grid.Row="1" Visibility="Collapsed" Background="{StaticResource SelectBrush}" Padding="24,10">
+      <DockPanel>
+        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Get it"
+                Padding="14,5" Margin="16,0,0,0" Click="OpenLink_Click"/>
+        <TextBlock x:Name="UpdateText" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"
+                   Foreground="{StaticResource TextBrush}"/>
+      </DockPanel>
+    </Border>
+
     <!-- Tabs -->
-    <TabControl x:Name="Tabs" Grid.Row="1" Margin="24,16,24,0">
+    <TabControl x:Name="Tabs" Grid.Row="2" Margin="24,16,24,0">
 
       <!-- ============================ SETUP ============================ -->
       <TabItem Header="Setup">
@@ -299,6 +310,13 @@
               <Button Content="Open settings folder" Margin="0,0,10,10" Click="OpenDataFolder_Click"/>
             </WrapPanel>
 
+            <CheckBox x:Name="UpdateCheckBox" Content="Check for a new version when the app starts" Margin="0,6,0,0"
+                      Click="UpdateCheck_Click"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+              <Button Content="Check now" Click="CheckNow_Click"/>
+              <TextBlock x:Name="UpdateStatus" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+            </StackPanel>
+
             <TextBlock Style="{StaticResource Muted}" Margin="0,14,0,0"
                        Text="BatLedBlinky is an independent project. It is not made by, affiliated with or endorsed by LEDBlinky, RetroBat or Ultimarc. Those names belong to their owners."/>
           </StackPanel>
@@ -308,7 +326,7 @@
     </TabControl>
 
     <!-- Footer -->
-    <Border Grid.Row="2" Padding="24,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+    <Border Grid.Row="3" Padding="24,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
             Background="{StaticResource PanelBrush}">
       <DockPanel>
         <TextBlock x:Name="FooterVersion" DockPanel.Dock="Right" Style="{StaticResource Muted}" Margin="16,0,0,0"/>

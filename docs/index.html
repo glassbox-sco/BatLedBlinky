@@ -281,7 +281,7 @@
           <a class="btn" href="https://github.com/glassbox-sco/BatLedBlinky/releases/latest" data-repo="/releases/latest">Download BatLedBlinky.exe</a>
           <a class="plain" href="#tour">See the app</a>
         </div>
-        <p class="fine">64-bit Windows. Version 0.1.4, a first beta. If there's no release yet, take the newest build from the <a href="https://github.com/glassbox-sco/BatLedBlinky/actions" data-repo="/actions">Actions tab</a>.</p>
+        <p class="fine">64-bit Windows. Version 0.1.5, a first beta. If there's no release yet, take the newest build from the <a href="https://github.com/glassbox-sco/BatLedBlinky/actions" data-repo="/actions">Actions tab</a>.</p>
       </div>
 
       <div class="rig">
@@ -426,14 +426,15 @@
           </div>
 
           <div class="pane" role="tabpanel" id="p-about" aria-labelledby="t-about" hidden>
-            <div class="about-top"><img src="icon-256.png" alt=""><div><h4>BatLedBlinky</h4><div class="v">Version 0.1.4</div><div class="m" style="color:var(--w-muted)">Made in 2026 by Calum Roberts. Built with Claude, an AI model made by Anthropic.</div></div></div>
+            <div class="about-top"><img src="icon-256.png" alt=""><div><h4>BatLedBlinky</h4><div class="v">Version 0.1.5</div><div class="m" style="color:var(--w-muted)">Made in 2026 by Calum Roberts. Built with Claude, an AI model made by Anthropic.</div></div></div>
             <div class="card" style="margin-top:18px">
-              <div class="kv"><span>Version</span><span>0.1.4</span><span>Made in</span><span>2026</span><span>Made by</span><span>Calum Roberts, built with Claude</span><span>Your settings</span><span>%AppData%\BatLedBlinky</span></div>
+              <div class="kv"><span>Version</span><span>0.1.5</span><span>Made in</span><span>2026</span><span>Made by</span><span>Calum Roberts, built with Claude</span><span>Your settings</span><span>%AppData%\BatLedBlinky</span></div>
             </div>
             <div class="row" style="flex-wrap:wrap"><span class="wb">Project on GitHub</span><span class="wb">Website</span><span class="wb">Report a problem</span></div>
+            <div class="chk"><b class="on"></b><span>Check for a new version when the app starts</span></div>
           </div>
 
-          <div class="win-foot"><span>Hooks live in RetroBat's scripts folder.</span><span>0.1.4</span></div>
+          <div class="win-foot"><span>Hooks live in RetroBat's scripts folder.</span><span>0.1.5</span></div>
         </div>
         <p class="caption">Recreated in HTML to show the layout. The real window looks the same but runs on your PC.</p>
       </div>
@@ -504,6 +505,7 @@
     <div class="faq">
       <details><summary>Is this tested on a real cabinet?</summary><p>Yes, on the author's own cabinet with RetroBat, LEDBlinky and an I-PAC Ultimate I/O. It is still a first beta, so other setups may behave differently. If a game doesn't light, the Log tab shows what RetroBat sent. Please report anything odd.</p></details>
       <details><summary>Why does Windows SmartScreen warn about it?</summary><p>SmartScreen doesn't scan the file for malware here. It judges how well known a program is. A new app that isn't digitally signed, and that few people have downloaded, has no track record yet, so Windows asks you to confirm. Signing needs a paid certificate, which this free hobby project doesn't have. Click More info, then Run anyway. If you'd rather not trust a download, the full source is on GitHub and you can build it yourself.</p></details>
+      <details><summary>Does the app connect to the internet?</summary><p>Only to ask GitHub, once when it starts, whether a newer version has been released. If there is one, a bar at the top says so and links to the download. It never downloads or installs anything itself, and it sends nothing about your games, folders or settings. You can turn the check off on the About tab.</p></details>
       <details><summary>Does it replace LEDBlinky?</summary><p>No. You still need LEDBlinky, set up for your I-PAC and your buttons. BatLedBlinky only tells it which game RetroBat is starting.</p></details>
       <details><summary>Where do I choose the colours?</summary><p>In LEDBlinky's Controls Editor. A game LEDBlinky has no layout for lights nothing unless you've defined a default layout for that emulator or for all emulators.</p></details>
       <details><summary>Which RetroBat events does it use?</summary><p>Game start and game end, the two RetroBat script events confirmed to exist. An optional setting also installs hooks for menu browsing, start-up and quit. They do nothing if your RetroBat never fires them.</p></details>
@@ -523,7 +525,7 @@
 
 <footer>
   <div class="wrap">
-    <p>BatLedBlinky 0.1.4. Made in 2026 by Calum Roberts, built with Claude, an AI model made by Anthropic. <a href="https://github.com/glassbox-sco/BatLedBlinky" data-repo="">Source on GitHub</a> &middot; <a href="https://github.com/glassbox-sco/BatLedBlinky/issues" data-repo="/issues">Report a problem</a></p>
+    <p>BatLedBlinky 0.1.5. Made in 2026 by Calum Roberts, built with Claude, an AI model made by Anthropic. <a href="https://github.com/glassbox-sco/BatLedBlinky" data-repo="">Source on GitHub</a> &middot; <a href="https://github.com/glassbox-sco/BatLedBlinky/issues" data-repo="/issues">Report a problem</a></p>
     <p>An independent project, not made by, affiliated with or endorsed by LEDBlinky, RetroBat or Ultimarc. Those names belong to their owners.</p>
   </div>
 </footer>

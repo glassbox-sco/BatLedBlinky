@@ -24,9 +24,15 @@ RetroBat ends a game    ->  hook script  ->  LEDBlinky.exe 4
 - **Test:** runs the real hook for a made-up game. *Preview* shows what would be sent; the other buttons really send it to LEDBlinky.
 - **Log:** the hook's own log, refreshing live while you launch games.
 
-- **About:** version, year made, author, and links to the project page and issue tracker.
+- **About:** version, year made, author, and links to the project page and issue tracker. It also holds the update check (see below).
 
 Website: <https://glassbox-sco.github.io/BatLedBlinky/> (served from the `docs` folder).
+
+## Update check
+
+When the app starts it asks GitHub once for the latest release of this project. If there is a newer version, a bar at the top of the window says so and links to the download. It never downloads or installs anything by itself.
+
+This is the only thing the app sends over the internet. The request is GitHub's public "latest release" address, and it carries the app name and version, as any web request carries who is asking. Nothing about your games, folders or settings is sent. To turn it off, untick **Check for a new version when the app starts** on the About tab. **Check now** on the same tab checks on demand.
 
 ## Why Windows SmartScreen warns about this app
 
@@ -65,6 +71,6 @@ dotnet publish BatLedBlinky/BatLedBlinky.csproj -c Release -r win-x64 --self-con
 dotnet run --project BatLedBlinky.SelfTest
 ```
 
-Version 0.1.4 (beta). Made in 2026 by Calum Roberts, built with Claude (see [CONTRIBUTORS](CONTRIBUTORS.md)). The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.4` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
+Version 0.1.5 (beta). Made in 2026 by Calum Roberts, built with Claude (see [CONTRIBUTORS](CONTRIBUTORS.md)). The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.5` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
 
 Layout: `BatLedBlinky` is the window, `BatLedBlinky.Core` is the logic (install, config, log, test runner), `BatLedBlinky.SelfTest` checks it, `hook` holds the script RetroBat runs, `assets` holds the icon.

@@ -9,7 +9,7 @@ RetroBat starts a game  ->  hook script  ->  LEDBlinky.exe "sf2" "MAME"
 RetroBat ends a game    ->  hook script  ->  LEDBlinky.exe 4
 ```
 
-**Status: first version, untested on a real cabinet.** The logic behind the app is covered by automated checks, but the window and the hook scripts have not been run on Windows or RetroBat yet. What RetroBat passes to its scripts is not documented anywhere I could find, so the hook logs everything it receives. If a game doesn't light, the log shows why.
+**Status: first beta, working on the author's own cabinet** (RetroBat, LEDBlinky, I-PAC Ultimate I/O). Other setups may differ. What RetroBat passes to its scripts is not documented anywhere I could find, so the hook logs everything it receives. If a game doesn't light, the log shows why.
 
 ## Get the app
 

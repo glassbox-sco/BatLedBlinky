@@ -25,7 +25,7 @@
         <Image DockPanel.Dock="Left" Source="assets/icon-256.png" Width="56" Height="56" Margin="0,0,16,0"
                RenderOptions.BitmapScalingMode="HighQuality"/>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="BatLedBlinky" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock Text="BatLedBlinky" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
           <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0"
                      Text="Light your arcade buttons from RetroBat, with the colours you set in LEDBlinky"/>
         </StackPanel>
@@ -83,7 +83,7 @@
                 <TextBlock Style="{StaticResource CardTitle}" Text="3.  Hooks"/>
                 <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,12"
                            Text="Tiny scripts in RetroBat that tell LEDBlinky which game is starting and stopping."/>
-                <ItemsControl x:Name="HooksList">
+                <ItemsControl x:Name="HooksList" Foreground="{StaticResource TextBrush}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                       <WrapPanel/>
@@ -94,7 +94,7 @@
                       <Border Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,8" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                           <Ellipse Width="9" Height="9" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                          <TextBlock Text="{Binding Name}" FontFamily="Consolas"/>
+                          <TextBlock Text="{Binding Name}" FontFamily="Consolas" Foreground="{StaticResource TextBrush}"/>
                           <TextBlock Text="{Binding State}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
                         </StackPanel>
                       </Border>
@@ -258,7 +258,7 @@
             <StackPanel Orientation="Horizontal">
               <Image Source="assets/icon-256.png" Width="112" Height="112" RenderOptions.BitmapScalingMode="HighQuality"/>
               <StackPanel Margin="24,0,0,0" VerticalAlignment="Center">
-                <TextBlock x:Name="AboutName" FontSize="32" FontWeight="SemiBold"/>
+                <TextBlock x:Name="AboutName" Foreground="{StaticResource TextBrush}" FontSize="32" FontWeight="SemiBold"/>
                 <TextBlock x:Name="AboutVersion" FontSize="16" FontWeight="SemiBold"
                            Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"/>
                 <TextBlock x:Name="AboutMadeBy" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
@@ -266,7 +266,7 @@
             </StackPanel>
 
             <Border Style="{StaticResource Card}" Margin="0,24,0,14">
-              <TextBlock x:Name="AboutDescription" TextWrapping="Wrap" LineHeight="21"/>
+              <TextBlock x:Name="AboutDescription" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" LineHeight="21"/>
             </Border>
 
             <Border Style="{StaticResource Card}">
@@ -282,13 +282,13 @@
                   <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="Version"/>
-                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="AboutVersionValue" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="AboutVersionValue" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
                 <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="Made in"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="AboutYearValue" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="AboutYearValue" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
                 <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="Made by"/>
-                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="AboutAuthorValue" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="AboutAuthorValue" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
                 <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource Muted}" Text="Your settings"/>
-                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="AboutFolderValue" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="AboutFolderValue" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
               </Grid>
             </Border>
 

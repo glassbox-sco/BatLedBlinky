@@ -175,7 +175,7 @@
       </div>
 
       <div class="rig">
-        <svg id="panel" viewBox="0 0 800 330" role="img" aria-label="A two-player arcade control panel with five buttons per player, Start and Coin buttons, and four system buttons. The lights change when you pick a game below.">
+        <svg id="panel" viewBox="0 0 800 330" role="img" aria-label="A two-player arcade control panel with six buttons per player, Start and Coin buttons, and four system buttons. The lights change when you pick a game below.">
           <defs>
             <radialGradient id="ball" cx="35%" cy="30%" r="75%">
               <stop offset="0" stop-color="#8A93A8"/><stop offset=".55" stop-color="#3A4258"/><stop offset="1" stop-color="#1A1F2E"/>
@@ -249,7 +249,7 @@
         <p>It hasn't been through a real cabinet yet. RetroBat doesn't document what it passes to its scripts, so BatLedBlinky finds the ROM and system by pattern and logs everything it receives. Send the log if a game doesn't light and it can be fixed quickly.</p>
 
         <h3>Colours and fallbacks live in LEDBlinky</h3>
-        <p>Your layout (five buttons a player, Start and Coin for each, four system buttons) and every colour are set in LEDBlinky's Controls Editor. A game LEDBlinky has no layout for lights nothing unless you've defined a default layout for that emulator or for all emulators.</p>
+        <p>Your layout (six buttons a player, Start and Coin for each, four system buttons) and every colour are set in LEDBlinky's Controls Editor. A game LEDBlinky has no layout for lights nothing unless you've defined a default layout for that emulator or for all emulators.</p>
 
         <h3>Arcade systems count as MAME</h3>
         <p>LEDBlinky treats any emulator name containing MAME as MAME and uses MAME's own control data. FBNeo, Neo Geo, CPS and similar systems use MAME's ROM names, so they are listed that way by default. You can change the list on the Systems tab.</p>
@@ -284,7 +284,7 @@
   /* ---- the control panel ---- */
   var NS = "http://www.w3.org/2000/svg";
   var COLORS = { red: "#FF3B3B", amber: "#FFB020", green: "#3DDC84", cyan: "#35C8FF", magenta: "#FF4FD8", white: "#F4F6FA", blue: "#5B8CFF" };
-  var ACTION = ["red", "amber", "green", "cyan", "magenta"];
+  var ACTION = ["red", "amber", "green", "cyan", "magenta", "white"];
   var OFF = "#1A2030";
 
   var lights = {};   // id -> element
@@ -314,7 +314,7 @@
   function side(p, mirror) {
     var m = function (x) { return mirror ? 800 - x : x; };
     stick(m(105), 175);
-    [[210, 145], [270, 145], [330, 145], [190, 207], [250, 207]].forEach(function (pt, i) {
+    [[210, 145], [270, 145], [330, 145], [190, 207], [250, 207], [310, 207]].forEach(function (pt, i) {
       button("p" + p + "b" + (i + 1), m(pt[0]), pt[1], 24);
     });
     button("p" + p + "start", m(78), 292, 13);
@@ -361,7 +361,7 @@
   function fallbackPlan() {
     var p = {};
     [1, 2].forEach(function (n) {
-      for (var b = 1; b <= 5; b++) p["p" + n + "b" + b] = COLORS.blue;
+      for (var b = 1; b <= 6; b++) p["p" + n + "b" + b] = COLORS.blue;
       p["p" + n + "start"] = COLORS.blue;
       p["p" + n + "coin"] = COLORS.blue;
     });

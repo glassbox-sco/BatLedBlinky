@@ -32,7 +32,7 @@ Website: <https://glassbox-sco.github.io/BatLedBlinky/> (served from the `docs` 
 
 The app never chooses colours. LEDBlinky does, from what you set up in its **Controls Editor**:
 
-- Your physical layout (5 buttons per player, Start and Coin per player, the 4 system buttons) is part of LEDBlinky's own setup.
+- Your physical layout (6 buttons per player, Start and Coin per player, the 4 system buttons) is part of LEDBlinky's own setup.
 - **Fallback colours:** per LEDBlinky's documentation, an unknown game lights nothing *unless* you define a default control layout, which can be set per emulator or for all emulators. That default layout is your fallback colour. See LEDBlinky's [Installation and Configuration Guide](https://www.ledblinky.net/downloads/Install%20and%20Config.pdf) for the exact steps.
 - LEDBlinky treats any emulator whose name contains "MAME" as MAME and uses MAME's own control data. That is why `fbneo`, `neogeo`, `cps1/2/3` and similar systems are mapped to names starting with "MAME " by default: their ROM names are MAME names.
 

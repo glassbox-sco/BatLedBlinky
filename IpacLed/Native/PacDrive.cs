@@ -40,21 +40,33 @@ internal static class PacDrive
         return IntPtr.Zero; // fall back to the normal search path
     }
 
-    /// <summary>Returns the number of Ultimarc devices found (0 if none).</summary>
-    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    // Calling convention matches Ultimarc's own C# example (StdCall; identical to Cdecl on 64-bit).
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    public delegate void DeviceCallback(int id);
+
+    /// <summary>
+    /// Must be called BEFORE PacInitialize, as in Ultimarc's own examples: the DLL calls these from its own
+    /// hotplug thread. The delegates must be kept alive by the caller for the life of the process.
+    /// </summary>
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
+    public static extern void PacSetCallbacks(DeviceCallback attached, DeviceCallback removed);
+
+    /// <summary>Returns the number of Ultimarc devices found (0 if none). Call once per process.</summary>
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
     public static extern int PacInitialize();
 
-    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
     public static extern void PacShutdown();
 
     /// <summary>6 = I-PAC Ultimate I/O.</summary>
-    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
     public static extern int PacGetDeviceType(int id);
 
     /// <summary>96 bytes for the Ultimate I/O, 0 = off, 255 = full. Wait ~20 ms between calls.</summary>
-    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
     public static extern byte Pac64SetLEDIntensities(int id, byte[] data);
 
-    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    [DllImport(Dll, CallingConvention = CallingConvention.StdCall)]
     public static extern byte Pac64SetLEDIntensity(int id, int port, byte intensity);
 }

@@ -171,14 +171,14 @@ public static class Program
             Console.WriteLine("About info");
             var ver = AppInfo.GetVersion(typeof(AppInfo).Assembly);
             Check(System.Text.RegularExpressions.Regex.IsMatch(ver, @"^\d+\.\d+\.\d+$"), "version looks like 1.2.3 (got " + ver + ")");
-            Check(ver == "0.1.5", "version comes from Directory.Build.props (0.1.5)");
+            Check(ver == "0.1.6", "version comes from Directory.Build.props (0.1.6)");
             Check(AppInfo.Author == "Calum Roberts" && AppInfo.YearMade == 2026, "author and year are set");
             Check(AppInfo.Copyright == "\u00a9 2026 Calum Roberts", "copyright line");
             Check(AppInfo.Name == "BatLedBlinky", "app name");
             Check(AppInfo.IssuesUrl.EndsWith("/issues") && AppInfo.RepositoryUrl.StartsWith("https://github.com/"), "links look right");
 
             Console.WriteLine("Update check");
-            Check(UpdateChecker.IsNewer("v0.1.5", "0.1.4"), "v0.1.5 is newer than 0.1.4");
+            Check(UpdateChecker.IsNewer("v0.1.6", "0.1.4"), "v0.1.6 is newer than 0.1.4");
             Check(UpdateChecker.IsNewer("0.2.0", "0.1.9"), "0.2.0 is newer than 0.1.9");
             Check(UpdateChecker.IsNewer("v1.0.0", "0.9.9"), "1.0.0 is newer than 0.9.9");
             Check(!UpdateChecker.IsNewer("v0.1.4", "0.1.4"), "same version is not newer");

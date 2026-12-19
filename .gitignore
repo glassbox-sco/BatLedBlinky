@@ -1,8 +1,2 @@
-bin/
-obj/
-out/
-.vs/
-*.user
-*.suo
-# Ultimarc's SDK DLL is not redistributed in this repo
-PacDrive*.dll
+*.log
+*.log.old

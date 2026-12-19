@@ -1,59 +1,58 @@
-# IPAC LED Bridge
+# RetroBat to LEDBlinky hooks
 
-A Windows 11 tray app that lights RGB arcade buttons on an **Ultimarc I-PAC Ultimate I/O** from **RetroBat**, in the same spirit as LEDBlinky. It lights only the buttons the current game uses, in colours you choose.
-
-**Status: first version, MAME/arcade games only, untested on real hardware.** Expect to iterate. Other systems get the idle (menu) lighting for now.
-
-## Panel layout it assumes
-
-20 RGB buttons, each with 3 LED channels (red, green, blue), so 60 of the Ultimate I/O's 96 LED channels:
-
-- Player 1 and Player 2: 6 buttons each
-- Start and Coin for each player
-- 4 menu buttons
-
-## What it does
-
-- Runs in the tray and drives the Ultimate I/O through Ultimarc's PacDrive SDK DLL.
-- RetroBat events (game start, game end, ...) trigger tiny `.bat` hooks that tell the tray app what is happening.
-- For arcade games it reads how many players and buttons the game uses (from `mame -listxml`, cached) and lights just those, with the colours from your palette.
-- Per-game overrides (players, buttons, colours per button) in the **Games** tab.
-- Frontend menus use your "idle" colours.
-- A wiring wizard (quick fill, channel scanner, per-button flash test), so you don't have to know your channel numbers in advance.
-
-## Setup
-
-1. Download `IpacLed-win-x64.zip` from the latest GitHub Actions run (Actions tab, then the `build` run, then Artifacts) or from Releases, and unzip it anywhere permanent.
-2. Get **PacDrive64.dll** and put it next to `IpacLed.exe` (or enter its path in the app). It is not included in this repo. Two sources:
-   - Ultimarc's own SDK: https://www.ultimarc.com/PacDriveSDK.zip (listed on [their programming page](https://www.ultimarc.com/programmers-page)).
-   - The MIT-licensed [PacDriveSDK repo](https://github.com/benbaker76/PacDriveSDK) by the SDK's developer: `dlls/PacDrive64.dll`. Use the 64-bit file, since this app is 64-bit.
-3. Close Ultimarc's own LED software and LEDBlinky if they are running, so nothing else is talking to the board.
-4. Run `IpacLed.exe`. **Status & setup** should say it is connected to the I-PAC Ultimate I/O.
-5. **Wiring** tab: use *Quick fill* if your buttons are wired in order, otherwise the *Channel scanner*. Use *Flash R-G-B-white* on each row to check it.
-6. **Colours** tab: set your palette.
-7. **Status & setup** tab: pick `mame.exe` and click *Build MAME control data* (about a minute, once).
-8. **Status & setup** tab: pick your RetroBat folder and click *Install hooks*, then restart RetroBat.
-9. Launch an arcade game. The **event log** shows exactly what RetroBat sent and what the app decided.
-
-## Things I could not verify (check these first)
-
-- **RetroBat event arguments.** `game-start` and `game-end` script folders are documented for RetroBat; the arguments passed to them are not, so the app looks for the ROM path in whatever it receives (system = folder after `roms\`). `game-selected`, `system-select` and `quit` are best-effort names borrowed from Batocera's EmulationStation. The event log shows what really arrives; send me a few lines of it if something doesn't light.
-- **LED channel numbering.** The SDK takes a 96-byte array for the Ultimate I/O. The channel scanner uses the same array, so whatever you see lit is what gets assigned, and any off-by-one is corrected automatically.
-- **PacDrive DLL file name.** Assumed `PacDrive64.dll`. If your SDK names it differently, rename it or enter the path in the app.
-- **Windows UI.** It was written without being able to compile or run it on Windows; the first GitHub Actions build is its first real compile, so build errors there are possible.
-
-## Building yourself
+Small scripts that tell **LEDBlinky** what RetroBat is launching, so LEDBlinky lights your buttons with the colours *you* define in LEDBlinky. No custom app: LEDBlinky already talks to your I-PAC Ultimate I/O.
 
 ```
-dotnet publish IpacLed/IpacLed.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o out
+RetroBat game-start  ->  ledblinky-nowait.bat  ->  ledblinky-hook.ps1  ->  LEDBlinky.exe "sf2" "MAME"
+RetroBat game-end    ->  ledblinky-nowait.bat  ->  ledblinky-hook.ps1  ->  LEDBlinky.exe 4
 ```
 
-## Files
+The script finds the ROM and system in whatever RetroBat sends (it looks for the ROM path, and takes the system from `...\roms\<system>\...`), turns the system into an LEDBlinky "emulator" name (editable table in the config), and runs LEDBlinky's documented command line.
 
-Settings, MAME cache and the event log live in `%AppData%\IpacLed\`.
+**Status: untested.** I could not run PowerShell or RetroBat where I wrote this. The LEDBlinky command line comes from LEDBlinky's own documentation. What RetroBat passes to its scripts is not documented anywhere I could find, so the script logs every event it receives. If a game doesn't light, the log tells us why.
 
-## Roadmap
+## Install
 
-- Console systems (button counts per system, per-system colours)
-- LEDBlinky-style animations and button-press reactions
-- Control labels from MAME's controls data
+1. Unzip this folder anywhere.
+2. Double-click `Install.bat`. Enter your RetroBat folder (e.g. `C:\RetroBat`) and your LEDBlinky folder (e.g. `C:\LEDBlinky`).
+3. Restart RetroBat and launch a game.
+4. Open `<RetroBat>\emulationstation\.emulationstation\scripts\_ledblinky\ledblinky-hook.log`. You should see lines like:
+
+```
+EVENT game-start  args: [mame] [mame] [C:\RetroBat\roms\mame\sf2.zip]
+  parsed: system='mame' rom='sf2' emulator='MAME' path='C:\RetroBat\roms\mame\sf2.zip'
+  -> LEDBlinky.exe "sf2" "MAME"
+```
+
+Before using RetroBat, you can run `Test-Hook.bat`. It does a dry run and prints what would be sent, without calling LEDBlinky.
+
+To remove the hooks: `powershell -ExecutionPolicy Bypass -File Install-RetroBat-LEDBlinky.ps1 -Uninstall`.
+
+## Colours and fallback colours (done in LEDBlinky)
+
+The scripts never choose colours. LEDBlinky does, from what you set up in its **Controls Editor**:
+
+- Your physical layout (5 buttons per player, Start and Coin per player, the 4 system buttons) lives in LEDBlinky's own input setup. Nothing in these scripts depends on button counts.
+- **Fallback colours:** per LEDBlinky's documentation, an unknown game lights nothing *unless* you define a default control layout, which can be set per emulator or for all emulators. That default layout is your fallback colour. Set it in the Controls Editor; see LEDBlinky's [Installation and Configuration Guide](https://www.ledblinky.net/downloads/Install%20and%20Config.pdf) for the exact steps.
+- LEDBlinky records unknown games it sees and lets you import them in the Controls Editor, so you can colour them later.
+- `FallbackRom` in `ledblinky-hook.json` is only used when the script cannot find any ROM in what RetroBat sent. Leave it empty unless you create a "default" entry in LEDBlinky and want it used then.
+
+## Emulator names
+
+LEDBlinky treats any emulator whose name contains "MAME" as MAME, using MAME's built-in control data. That is why `fbneo`, `neogeo`, `cps1/2/3`, `naomi`, `atomiswave` and `model2/3` are mapped to names starting with "MAME " in `ledblinky-hook.json`: their ROM names are MAME names. Systems not in the table (consoles, etc.) are sent under their RetroBat system name (`snes`, `megadrive`, ...), and you define layouts for those in LEDBlinky as you like. Edit `SystemToEmulator` to match how you've named emulators in LEDBlinky.
+
+## Extra events (experimental)
+
+`Install.bat` installs only `game-start` and `game-end`, the two RetroBat script events I could confirm. If you want lighting while browsing (game or system selected) or at RetroBat start and quit, install with:
+
+```
+powershell -ExecutionPolicy Bypass -File Install-RetroBat-LEDBlinky.ps1 -Experimental
+```
+
+That also creates `game-selected`, `system-selected`, `startup` and `quit` folders. I could not confirm RetroBat fires events with those names; if it doesn't, the folders are simply ignored and nothing breaks. The log shows which events actually arrive.
+
+## If something doesn't work
+
+Send me the last lines of `ledblinky-hook.log`. Most useful: the `EVENT ... args:` line for a game start, since that shows exactly what RetroBat sends.
+
+Common causes: wrong `LEDBlinkyExe` path in the config (the log says so); the system isn't in `SystemToEmulator` and the name sent doesn't match an emulator in LEDBlinky; LEDBlinky has no layout defined for the game and no default layout.

@@ -1,0 +1,34 @@
+{
+  "LEDBlinkyExe": "C:\\LEDBlinky\\LEDBlinky.exe",
+
+  "RomsFolderName": "roms",
+
+  "SystemToEmulator": {
+    "mame": "MAME",
+    "fbneo": "MAME FBNeo",
+    "neogeo": "MAME Neo Geo",
+    "cps1": "MAME CPS1",
+    "cps2": "MAME CPS2",
+    "cps3": "MAME CPS3",
+    "naomi": "MAME Naomi",
+    "atomiswave": "MAME Atomiswave",
+    "model2": "MAME Model 2",
+    "model3": "MAME Model 3"
+  },
+
+  "PassSystemAsEmulator": true,
+  "FallbackEmulator": "",
+  "FallbackRom": "",
+
+  "Events": {
+    "game-start": true,
+    "game-end": true,
+    "game-selected": true,
+    "system-selected": true,
+    "startup": true,
+    "quit": true
+  },
+
+  "Log": true,
+  "LogMaxKB": 512
+}

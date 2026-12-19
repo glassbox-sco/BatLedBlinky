@@ -9,6 +9,7 @@ public static class AppInfo
     public const string Name = "BatLedBlinky";
     public const string Author = "Calum Roberts";
     public const string BuiltWith = "Built with Claude, an AI model made by Anthropic";
+    public const string Stage = "beta";
     public const int YearMade = 2026;
     public const string Description =
         "BatLedBlinky connects RetroBat to LEDBlinky. When a game starts or stops, it tells LEDBlinky which game " +

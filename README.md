@@ -1,4 +1,4 @@
-# BatLedBlinky
+# BatLedBlinky (beta)
 
 <img src="assets/icon-256.png" width="96" align="right" alt="BatLedBlinky icon">
 

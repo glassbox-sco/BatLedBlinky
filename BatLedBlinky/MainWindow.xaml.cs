@@ -449,17 +449,17 @@ public partial class MainWindow : Window
     void InitAbout()
     {
         AboutName.Text = AppInfo.Name;
-        AboutVersion.Text = "Version " + AppInfo.Version;
+        AboutVersion.Text = "Version " + AppInfo.Version + " (" + AppInfo.Stage + ")";
         AboutMadeBy.Text = $"Made in {AppInfo.YearMade} by {AppInfo.Author}. {AppInfo.BuiltWith}.";
         AboutDescription.Text = AppInfo.Description;
-        AboutVersionValue.Text = AppInfo.Version;
+        AboutVersionValue.Text = AppInfo.Version + " (" + AppInfo.Stage + ")";
         AboutYearValue.Text = AppInfo.YearMade.ToString();
         AboutAuthorValue.Text = AppInfo.Author + ", built with Claude";
         AboutFolderValue.Text = AppSettings.Dir;
         AboutGitHubButton.Tag = AppInfo.RepositoryUrl;
         AboutWebsiteButton.Tag = AppInfo.WebsiteUrl;
         AboutIssuesButton.Tag = AppInfo.IssuesUrl;
-        FooterVersion.Text = "v" + AppInfo.Version;
+        FooterVersion.Text = "v" + AppInfo.Version + " " + AppInfo.Stage;
     }
 
     async Task RunUpdateCheck(bool manual)

@@ -59,6 +59,7 @@
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--on-night); }
   .brand img { width: 40px; height: 40px; display: block; }
   .brand span { font-family: var(--display); font-weight: 800; font-size: 1.75rem; line-height: 1; }
+  .tag { display: inline-block; background: var(--cyan); color: var(--cyan-ink); font-family: var(--body); font-weight: 700; font-size: .68rem; letter-spacing: .08em; line-height: 1; padding: 4px 7px; border-radius: 5px; vertical-align: middle; margin-left: 10px; }
   .top nav { display: flex; gap: 26px; font-size: .98rem; }
   .top nav a { color: var(--on-night); text-decoration: none; white-space: nowrap; }
   .top nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
@@ -243,6 +244,10 @@
   @media (max-width: 640px) {
     body { font-size: 17px; }
     .top nav a:nth-child(-n+3) { display: none; }
+    .top .wrap { gap: 12px; }
+    .brand { gap: 8px; }
+    .brand span { font-size: 1.45rem; }
+    .brand .tag { margin-left: 2px; }
     .sys { grid-template-columns: 1fr; }
     .tour-notes { display: none; }
     .win-head .sub { display: none; }
@@ -262,7 +267,7 @@
 <div class="stage" id="stage">
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="#top"><img src="icon-256.png" alt=""><span>BatLedBlinky</span></a>
+      <a class="brand" href="#top"><img src="icon-256.png" alt=""><span>BatLedBlinky</span><b class="tag">BETA</b></a>
       <nav aria-label="Main">
         <a href="#tour">The app</a>
         <a href="#how">How it works</a>
@@ -331,7 +336,7 @@
           <div class="win-bar"><img src="icon.ico" alt=""><span>BatLedBlinky</span><span class="dots" aria-hidden="true">&ndash;&#9633;&times;</span></div>
           <div class="win-head">
             <img src="icon-256.png" alt="">
-            <div><strong>BatLedBlinky</strong><span class="sub">Light your arcade buttons from RetroBat, with the colours you set in LEDBlinky</span></div>
+            <div><strong>BatLedBlinky <b class="tag" style="margin-left:6px">BETA</b></strong><span class="sub">Light your arcade buttons from RetroBat, with the colours you set in LEDBlinky</span></div>
             <div class="pill"><i></i>Hooks installed</div>
           </div>
 
@@ -426,15 +431,15 @@
           </div>
 
           <div class="pane" role="tabpanel" id="p-about" aria-labelledby="t-about" hidden>
-            <div class="about-top"><img src="icon-256.png" alt=""><div><h4>BatLedBlinky</h4><div class="v">Version 0.1.5</div><div class="m" style="color:var(--w-muted)">Made in 2026 by Calum Roberts. Built with Claude, an AI model made by Anthropic.</div></div></div>
+            <div class="about-top"><img src="icon-256.png" alt=""><div><h4>BatLedBlinky</h4><div class="v">Version 0.1.5 (beta)</div><div class="m" style="color:var(--w-muted)">Made in 2026 by Calum Roberts. Built with Claude, an AI model made by Anthropic.</div></div></div>
             <div class="card" style="margin-top:18px">
-              <div class="kv"><span>Version</span><span>0.1.5</span><span>Made in</span><span>2026</span><span>Made by</span><span>Calum Roberts, built with Claude</span><span>Your settings</span><span>%AppData%\BatLedBlinky</span></div>
+              <div class="kv"><span>Version</span><span>0.1.5 (beta)</span><span>Made in</span><span>2026</span><span>Made by</span><span>Calum Roberts, built with Claude</span><span>Your settings</span><span>%AppData%\BatLedBlinky</span></div>
             </div>
             <div class="row" style="flex-wrap:wrap"><span class="wb">Project on GitHub</span><span class="wb">Website</span><span class="wb">Report a problem</span></div>
             <div class="chk"><b class="on"></b><span>Check for a new version when the app starts</span></div>
           </div>
 
-          <div class="win-foot"><span>Hooks live in RetroBat's scripts folder.</span><span>0.1.5</span></div>
+          <div class="win-foot"><span>Hooks live in RetroBat's scripts folder.</span><span>v0.1.5 beta</span></div>
         </div>
         <p class="caption">Recreated in HTML to show the layout. The real window looks the same but runs on your PC.</p>
       </div>
@@ -517,7 +522,7 @@
 <section class="closing" aria-labelledby="close-h">
   <div class="wrap">
     <img src="icon-256.png" alt="">
-    <div><h2 id="close-h">Get BatLedBlinky</h2><p>Free and open source.</p></div>
+    <div><h2 id="close-h">Get BatLedBlinky</h2><p>Free and open source. Currently in beta.</p></div>
     <a class="btn" href="https://github.com/glassbox-sco/BatLedBlinky/releases/latest" data-repo="/releases/latest">Download BatLedBlinky.exe</a>
   </div>
 </section>
@@ -525,7 +530,7 @@
 
 <footer>
   <div class="wrap">
-    <p>BatLedBlinky 0.1.5. Made in 2026 by Calum Roberts, built with Claude, an AI model made by Anthropic. <a href="https://github.com/glassbox-sco/BatLedBlinky" data-repo="">Source on GitHub</a> &middot; <a href="https://github.com/glassbox-sco/BatLedBlinky/issues" data-repo="/issues">Report a problem</a></p>
+    <p>BatLedBlinky 0.1.5 (beta). Made in 2026 by Calum Roberts, built with Claude, an AI model made by Anthropic. <a href="https://github.com/glassbox-sco/BatLedBlinky" data-repo="">Source on GitHub</a> &middot; <a href="https://github.com/glassbox-sco/BatLedBlinky/issues" data-repo="/issues">Report a problem</a></p>
     <p>An independent project, not made by, affiliated with or endorsed by LEDBlinky, RetroBat or Ultimarc. Those names belong to their owners.</p>
   </div>
 </footer>

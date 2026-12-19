@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 
-namespace LedBlinkySetup.Core;
+namespace BatLedBlinky.Core;
 
 /// <summary>The hook script and default config that are embedded in the app.</summary>
 public static class HookResources

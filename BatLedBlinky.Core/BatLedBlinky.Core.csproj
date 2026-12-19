@@ -4,8 +4,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <RootNamespace>LedBlinkySetup.Core</RootNamespace>
-    <AssemblyName>LedBlinkySetup.Core</AssemblyName>
+    <RootNamespace>BatLedBlinky.Core</RootNamespace>
+    <AssemblyName>BatLedBlinky.Core</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

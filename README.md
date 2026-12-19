@@ -1,6 +1,6 @@
-# LEDBlinky Setup
+# BatLedBlinky
 
-<img src="assets/icon-256.png" width="96" align="right" alt="LEDBlinky Setup icon">
+<img src="assets/icon-256.png" width="96" align="right" alt="BatLedBlinky icon">
 
 A Windows app that connects **RetroBat** to **LEDBlinky**, so your arcade buttons light up with the colours you define in LEDBlinky for whichever game is starting. No custom lighting engine: LEDBlinky already talks to your I-PAC Ultimate I/O. This app installs and manages the small RetroBat hooks that tell it what is launching.
 
@@ -13,8 +13,8 @@ RetroBat ends a game    ->  hook script  ->  LEDBlinky.exe 4
 
 ## Get the app
 
-1. Open the **Actions** tab on GitHub, open the latest green `build` run, and download **LEDBlinkySetup-win-x64** from Artifacts. (Or download `LEDBlinkySetup.exe` from Releases once a release exists.)
-2. Unzip it and double-click `LEDBlinkySetup.exe`. It is one self-contained file: nothing else to install.
+1. Open the **Actions** tab on GitHub, open the latest green `build` run, and download **BatLedBlinky-win-x64** from Artifacts. (Or download `BatLedBlinky.exe` from Releases once a release exists.)
+2. Unzip it and double-click `BatLedBlinky.exe`. It is one self-contained file: nothing else to install.
 3. Windows SmartScreen may say "Windows protected your PC", because the exe isn't code-signed. Click **More info**, then **Run anyway**.
 
 ## Use it
@@ -23,6 +23,10 @@ RetroBat ends a game    ->  hook script  ->  LEDBlinky.exe 4
 - **Systems:** the table that turns a RetroBat system into the emulator name LEDBlinky knows, plus the fallback options.
 - **Test:** runs the real hook for a made-up game. *Preview* shows what would be sent; the other buttons really send it to LEDBlinky.
 - **Log:** the hook's own log, refreshing live while you launch games.
+
+- **About:** version, year made, author, and links to the project page and issue tracker.
+
+Website: <https://glassbox-sco.github.io/BatLedBlinky/> (served from the `docs` folder).
 
 ## Colours and fallback colours live in LEDBlinky
 
@@ -38,7 +42,7 @@ The app never chooses colours. LEDBlinky does, from what you set up in its **Con
 
 ## If something doesn't work
 
-Open the **Log** tab after launching a game and look for the `EVENT game-start  args: ...` line: it shows exactly what RetroBat sent. Common causes: a wrong LEDBlinky path (the log says so), a system missing from the Systems table so the name sent doesn't match an emulator in LEDBlinky, or LEDBlinky having no layout for the game and no default layout. If the app itself crashes, it saves `crash.log` in `%AppData%\LedBlinkySetup`.
+Open the **Log** tab after launching a game and look for the `EVENT game-start  args: ...` line: it shows exactly what RetroBat sent. Common causes: a wrong LEDBlinky path (the log says so), a system missing from the Systems table so the name sent doesn't match an emulator in LEDBlinky, or LEDBlinky having no layout for the game and no default layout. If the app itself crashes, it saves `crash.log` in `%AppData%\BatLedBlinky`.
 
 ## No app? Scripts only
 
@@ -47,8 +51,10 @@ Open the **Log** tab after launching a game and look for the `EVENT game-start  
 ## Building it yourself
 
 ```
-dotnet publish SetupApp/SetupApp.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o out
-dotnet run --project SetupCore.SelfTest
+dotnet publish BatLedBlinky/BatLedBlinky.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o out
+dotnet run --project BatLedBlinky.SelfTest
 ```
 
-Layout: `SetupApp` is the window, `SetupCore` is the logic (install, config, log, test runner), `SetupCore.SelfTest` checks it, `hook` holds the script RetroBat runs, `assets` holds the icon.
+Version 0.1.0 (beta). Made in 2026 by Calum Roberts. The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.0` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
+
+Layout: `BatLedBlinky` is the window, `BatLedBlinky.Core` is the logic (install, config, log, test runner), `BatLedBlinky.SelfTest` checks it, `hook` holds the script RetroBat runs, `assets` holds the icon.

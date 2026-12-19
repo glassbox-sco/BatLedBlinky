@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace LedBlinkySetup.Core;
+namespace BatLedBlinky.Core;
 
 public static class HookPaths
 {

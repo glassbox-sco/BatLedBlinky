@@ -9,10 +9,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-using LedBlinkySetup.Core;
+using BatLedBlinky.Core;
 using Microsoft.Win32;
 
-namespace LedBlinkySetup;
+namespace BatLedBlinky;
 
 public sealed class HookRow
 {
@@ -29,7 +29,7 @@ public sealed class MapRow
 
 public partial class MainWindow : Window
 {
-    const string AppTitle = "LEDBlinky Setup";
+    const string AppTitle = "BatLedBlinky";
 
     static readonly Brush Good = MakeBrush("#4ADE80");
     static readonly Brush Bad = MakeBrush("#F87171");
@@ -57,6 +57,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitAbout();
 
         HooksList.ItemsSource = _hookRows;
         MapGrid.ItemsSource = _mapRows;
@@ -438,5 +439,40 @@ public partial class MainWindow : Window
             RefreshLog();
         }
         catch (Exception ex) { Info("Couldn't clear the log: " + ex.Message); }
+    }
+
+    // ------------------------------------------------------------------ about tab
+
+    void InitAbout()
+    {
+        AboutName.Text = AppInfo.Name;
+        AboutVersion.Text = "Version " + AppInfo.Version;
+        AboutMadeBy.Text = $"Made in {AppInfo.YearMade} by {AppInfo.Author}";
+        AboutDescription.Text = AppInfo.Description;
+        AboutVersionValue.Text = AppInfo.Version;
+        AboutYearValue.Text = AppInfo.YearMade.ToString();
+        AboutAuthorValue.Text = AppInfo.Author;
+        AboutFolderValue.Text = AppSettings.Dir;
+        AboutGitHubButton.Tag = AppInfo.RepositoryUrl;
+        AboutWebsiteButton.Tag = AppInfo.WebsiteUrl;
+        AboutIssuesButton.Tag = AppInfo.IssuesUrl;
+        FooterVersion.Text = "v" + AppInfo.Version;
+    }
+
+    static void OpenShell(string target)
+    {
+        try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
+        catch (Exception ex) { Info("Couldn't open " + target + ":\n\n" + ex.Message); }
+    }
+
+    void OpenLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string url }) OpenShell(url);
+    }
+
+    void OpenDataFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try { Directory.CreateDirectory(AppSettings.Dir); } catch { /* opening will report the problem */ }
+        OpenShell(AppSettings.Dir);
     }
 }

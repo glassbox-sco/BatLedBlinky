@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace LedBlinkySetup.Core;
+namespace BatLedBlinky.Core;
 
 /// <summary>Looks in the usual places for RetroBat and LEDBlinky.</summary>
 public static class Detector

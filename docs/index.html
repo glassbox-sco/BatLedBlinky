@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BatLedBlinky: light your arcade buttons from RetroBat</title>
+<meta name="description" content="BatLedBlinky is a Windows app that tells LEDBlinky which game RetroBat is starting, so your arcade buttons light in the colours you chose.">
+<meta property="og:title" content="BatLedBlinky">
+<meta property="og:description" content="Your cabinet's buttons light up for the game you're about to play. A Windows app that connects RetroBat to LEDBlinky.">
+<meta property="og:image" content="icon-256.png">
+<link rel="icon" href="icon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF0F4;
+    --ink: #12151F;
+    --muted: #566077;
+    --line: #CBD0DB;
+    --code: #E1E5EC;
+    --panel: #10131C;
+    --bezel: #1C2233;
+    --cyan: #1BA7EC;
+    --cyan-ink: #04202E;
+    --link: #0B6FA3;
+    --display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+    --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
+
+  /* ---- top bar ---- */
+  .top { border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 38px; height: 38px; display: block; }
+  .brand span { font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1; letter-spacing: .01em; }
+  .top nav { display: flex; gap: 26px; font-size: .98rem; }
+  .top nav a { color: var(--ink); text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+  /* ---- hero ---- */
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-block: clamp(40px, 7vw, 88px) clamp(40px, 6vw, 72px); }
+  h1 {
+    font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 6vw, 5.2rem);
+    line-height: .92; letter-spacing: -.005em; margin: 0 0 22px;
+  }
+  .lede { font-size: 1.12rem; max-width: 40ch; margin: 0 0 28px; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .btn {
+    display: inline-block; background: var(--cyan); color: var(--cyan-ink); font-weight: 700;
+    padding: 14px 24px; border-radius: 12px; text-decoration: none; font-size: 1.02rem;
+    box-shadow: 0 2px 0 #0B6FA3;
+  }
+  .btn:hover { background: #3FBAF6; color: var(--cyan-ink); }
+  .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #0B6FA3; }
+  .fine { font-size: .92rem; color: var(--muted); margin: 14px 0 0; max-width: 44ch; }
+
+  /* ---- the control panel ---- */
+  .rig { min-width: 0; }
+  .rig svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 28px rgba(18, 21, 31, .28)); }
+  .btn-light .cap { transition: fill .28s ease; }
+  .btn-light { transition: filter .28s ease; }
+  .btn-light.on { filter: drop-shadow(0 0 9px var(--c)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .chip {
+    font: inherit; font-size: .95rem; cursor: pointer; color: var(--ink);
+    background: transparent; border: 1.5px solid var(--ink); border-radius: 999px; padding: 7px 16px;
+  }
+  .chip:hover { background: var(--code); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .readout { margin-top: 18px; min-height: 7.2em; }
+  .readout code {
+    display: inline-block; font-family: var(--mono); font-size: .92rem; background: var(--code);
+    padding: 6px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere;
+  }
+  .readout p { margin: 10px 0 0; max-width: 56ch; }
+  .readout .aside { font-size: .88rem; color: var(--muted); }
+
+  /* ---- sections: heading left, text right ---- */
+  .sec { display: grid; grid-template-columns: 210px minmax(0, 68ch); gap: 24px 56px; padding-block: 56px; border-top: 1px solid var(--line); }
+  .sec h2 { font-family: var(--display); font-weight: 700; font-size: 2.1rem; line-height: 1; margin: 0; position: sticky; top: 24px; align-self: start; }
+  .sec p { margin: 0 0 1em; }
+  .sec h3 { font-size: 1.05rem; margin: 1.6em 0 .3em; }
+  .sec h3:first-child { margin-top: 0; }
+
+  ol.flow, ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.flow li { position: relative; padding: 0 0 28px 34px; border-left: 2px solid var(--line); margin-left: 8px; }
+  ol.flow li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  ol.flow li::before {
+    content: ""; position: absolute; left: -9px; top: 5px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--paper); border: 3px solid var(--ink);
+  }
+  ol.flow strong { display: block; }
+  ol.flow code, .sec code {
+    font-family: var(--mono); font-size: .88rem; background: var(--code); padding: 2px 7px; border-radius: 5px; overflow-wrap: anywhere;
+  }
+  ol.flow li p { margin: 2px 0 0; color: var(--muted); }
+
+  ol.steps { counter-reset: step; }
+  ol.steps li { counter-increment: step; display: grid; grid-template-columns: 44px 1fr; gap: 0 14px; padding-bottom: 20px; }
+  ol.steps li::before { content: counter(step); font-family: var(--display); font-weight: 800; font-size: 2.3rem; line-height: .95; color: var(--link); }
+  ol.steps li p { margin: 0; }
+
+  footer { border-top: 1px solid var(--line); padding-block: 34px 56px; color: var(--muted); font-size: .92rem; }
+  footer p { margin: 0 0 8px; max-width: 80ch; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .lede { max-width: 52ch; }
+    .sec { grid-template-columns: 1fr; padding-block: 40px; }
+    .sec h2 { position: static; }
+    .top nav { gap: 16px; font-size: .92rem; }
+  }
+  @media (max-width: 520px) {
+    body { font-size: 17px; }
+    .top nav a:nth-child(-n+3) { display: none; }
+    .top nav a { white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn-light, .btn-light .cap { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="BatLedBlinky home">
+      <img src="icon-256.png" alt="">
+      <span>BatLedBlinky</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#setup">Set up</a>
+      <a href="#notes">Good to know</a>
+      <a href="https://github.com/glassbox-sco/BatLedBlinky" data-repo="">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">Your buttons light up for the game you're about to play</h1>
+        <p class="lede">BatLedBlinky is a Windows app that connects RetroBat to LEDBlinky. When a game starts, LEDBlinky is told which one, and your cabinet lights the buttons in the colours you chose.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/glassbox-sco/BatLedBlinky/releases/latest" data-repo="/releases/latest">Download BatLedBlinky.exe</a>
+          <a href="#how">See how it works</a>
+        </div>
+        <p class="fine">64-bit Windows. Version 0.1.0, a first beta. No release yet? Take the newest build from the <a href="https://github.com/glassbox-sco/BatLedBlinky/actions" data-repo="/actions">Actions tab</a>.</p>
+      </div>
+
+      <div class="rig">
+        <svg id="panel" viewBox="0 0 800 330" role="img" aria-label="A two-player arcade control panel with five buttons per player, Start and Coin buttons, and four system buttons. The lights change when you pick a game below.">
+          <defs>
+            <radialGradient id="ball" cx="35%" cy="30%" r="75%">
+              <stop offset="0" stop-color="#8A93A8"/><stop offset=".55" stop-color="#3A4258"/><stop offset="1" stop-color="#1A1F2E"/>
+            </radialGradient>
+            <radialGradient id="shine" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="6" y="6" width="788" height="318" rx="30" fill="#10131C" stroke="#2B3248" stroke-width="3"/>
+          <rect x="22" y="22" width="756" height="286" rx="22" fill="none" stroke="#1C2233" stroke-width="2"/>
+          <g id="sticks" aria-hidden="true"></g>
+          <g id="lights" aria-hidden="true"></g>
+          <g fill="#6B748A" font-family="Atkinson Hyperlegible, Segoe UI, sans-serif" font-size="14" text-anchor="middle" aria-hidden="true">
+            <text x="105" y="262">Player 1</text>
+            <text x="695" y="262">Player 2</text>
+            <text x="400" y="86">Menu buttons</text>
+          </g>
+        </svg>
+
+        <ul class="chips" id="chips" aria-label="Pick a game to see which buttons light"></ul>
+
+        <div class="readout" aria-live="polite">
+          <code id="cmd">Pick a game to see what RetroBat sends</code>
+          <p id="say">Right now the panel shows the menu colours. Choose a game above.</p>
+          <p class="aside">An illustration. The real colours are whatever you set in LEDBlinky.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="how" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <div>
+        <ol class="flow">
+          <li>
+            <strong>RetroBat starts a game</strong>
+            <p>It runs a tiny script that BatLedBlinky installed, and hands it the game's file.</p>
+          </li>
+          <li>
+            <strong>The script works out the ROM and the system</strong>
+            <p>From a path like <code>roms\mame\sf2.zip</code> it gets the ROM <code>sf2</code> on system <code>mame</code>, then looks the system up in your list of emulator names.</p>
+          </li>
+          <li>
+            <strong>It tells LEDBlinky</strong>
+            <p><code>LEDBlinky.exe "sf2" "MAME"</code> when the game starts, and <code>LEDBlinky.exe 4</code> when it stops. These are LEDBlinky's own commands.</p>
+          </li>
+          <li>
+            <strong>LEDBlinky lights the buttons</strong>
+            <p>With your layout and your colours, through your I-PAC. BatLedBlinky never picks a colour itself.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="setup" aria-labelledby="setup-h">
+      <h2 id="setup-h">Set it up</h2>
+      <div>
+        <ol class="steps">
+          <li><p><strong>Download and run <code>BatLedBlinky.exe</code>.</strong> It is one file with nothing to install. Windows may say it doesn't recognise the app, because it isn't code-signed. Choose More info, then Run anyway.</p></li>
+          <li><p><strong>Pick your RetroBat folder and <code>LEDBlinky.exe</code>.</strong> The Find it buttons look in the usual places for you.</p></li>
+          <li><p><strong>Press Install hooks, then restart RetroBat.</strong> The status dots on the Setup tab show what is installed.</p></li>
+          <li><p><strong>Set your colours in LEDBlinky.</strong> For games it doesn't know, give the emulator a default layout there. That is your fallback colour.</p></li>
+          <li><p><strong>Start a game.</strong> If nothing lights, open the Log tab. It shows exactly what RetroBat sent and what was passed on.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="notes" aria-labelledby="notes-h">
+      <h2 id="notes-h">Good to know</h2>
+      <div>
+        <h3>This is a first beta</h3>
+        <p>It hasn't been through a real cabinet yet. RetroBat doesn't document what it passes to its scripts, so BatLedBlinky finds the ROM and system by pattern and logs everything it receives. Send the log if a game doesn't light and it can be fixed quickly.</p>
+
+        <h3>Colours and fallbacks live in LEDBlinky</h3>
+        <p>Your layout (five buttons a player, Start and Coin for each, four system buttons) and every colour are set in LEDBlinky's Controls Editor. A game LEDBlinky has no layout for lights nothing unless you've defined a default layout for that emulator or for all emulators.</p>
+
+        <h3>Arcade systems count as MAME</h3>
+        <p>LEDBlinky treats any emulator name containing MAME as MAME and uses MAME's own control data. FBNeo, Neo Geo, CPS and similar systems use MAME's ROM names, so they are listed that way by default. You can change the list on the Systems tab.</p>
+
+        <h3>Extra events</h3>
+        <p>Game start and game stop are the two RetroBat events confirmed to exist. An experimental option adds hooks for browsing, start-up and quit. They do nothing if your RetroBat never fires them.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>BatLedBlinky 0.1.0. Made in 2026 by Calum Roberts.</p>
+    <p>An independent project, not made by, affiliated with or endorsed by LEDBlinky, RetroBat or Ultimarc. Those names belong to their owners.</p>
+    <p><a href="https://github.com/glassbox-sco/BatLedBlinky" data-repo="">Source on GitHub</a> and <a href="https://github.com/glassbox-sco/BatLedBlinky/issues" data-repo="/issues">report a problem</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Links follow the repository name, so renaming the repo on GitHub never breaks them. */
+  var host = location.hostname, parts = location.pathname.split("/").filter(Boolean);
+  if (/\.github\.io$/.test(host) && parts.length) {
+    var repo = "https://github.com/" + host.split(".")[0] + "/" + parts[0];
+    document.querySelectorAll("[data-repo]").forEach(function (a) { a.href = repo + a.getAttribute("data-repo"); });
+  }
+
+  /* ---- the control panel ---- */
+  var NS = "http://www.w3.org/2000/svg";
+  var COLORS = { red: "#FF3B3B", amber: "#FFB020", green: "#3DDC84", cyan: "#35C8FF", magenta: "#FF4FD8", white: "#F4F6FA", blue: "#5B8CFF" };
+  var ACTION = ["red", "amber", "green", "cyan", "magenta"];
+  var OFF = "#1A2030";
+
+  var lights = {};   // id -> element
+  var sticks = document.getElementById("sticks");
+  var layer = document.getElementById("lights");
+
+  function el(name, attrs, parent) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function stick(x, y) {
+    el("circle", { cx: x, cy: y, r: 48, fill: "#0A0D14", stroke: "#2B3248", "stroke-width": 2 }, sticks);
+    el("circle", { cx: x, cy: y, r: 31, fill: "url(#ball)" }, sticks);
+  }
+
+  function button(id, x, y, r) {
+    var g = el("g", { "class": "btn-light" }, layer);
+    el("circle", { cx: x, cy: y, r: r + 6, fill: "#0A0D14", stroke: "#2B3248", "stroke-width": 2 }, g);
+    var cap = el("circle", { "class": "cap", cx: x, cy: y, r: r, fill: OFF, stroke: "#2B3248", "stroke-width": 2 }, g);
+    el("ellipse", { cx: x - r * 0.2, cy: y - r * 0.38, rx: r * 0.5, ry: r * 0.28, fill: "url(#shine)", opacity: ".38" }, g);
+    lights[id] = { g: g, cap: cap };
+  }
+
+  function side(p, mirror) {
+    var m = function (x) { return mirror ? 800 - x : x; };
+    stick(m(105), 175);
+    [[210, 145], [270, 145], [330, 145], [190, 207], [250, 207]].forEach(function (pt, i) {
+      button("p" + p + "b" + (i + 1), m(pt[0]), pt[1], 24);
+    });
+    button("p" + p + "start", m(78), 292, 13);
+    button("p" + p + "coin", m(132), 292, 13);
+  }
+  side(1, false);
+  side(2, true);
+  [340, 380, 420, 460].forEach(function (x, i) { button("sys" + (i + 1), x, 50, 11); });
+
+  function set(id, color) {
+    var l = lights[id];
+    if (!l) return;
+    if (color) {
+      l.cap.setAttribute("fill", color);
+      l.g.style.setProperty("--c", color);
+      l.g.classList.add("on");
+    } else {
+      l.cap.setAttribute("fill", OFF);
+      l.g.classList.remove("on");
+    }
+  }
+
+  function show(plan) {
+    Object.keys(lights).forEach(function (id) { set(id, plan[id] || null); });
+  }
+
+  function menuPlan() {
+    var p = {};
+    [1, 2, 3, 4].forEach(function (n) { p["sys" + n] = COLORS.cyan; });
+    [1, 2].forEach(function (n) { p["p" + n + "start"] = COLORS.white; p["p" + n + "coin"] = COLORS.amber; });
+    return p;
+  }
+
+  function gamePlan(buttons) {
+    var p = {};
+    [1, 2].forEach(function (n) {
+      for (var b = 1; b <= buttons; b++) p["p" + n + "b" + b] = COLORS[ACTION[b - 1]];
+      p["p" + n + "start"] = COLORS.white;
+      p["p" + n + "coin"] = COLORS.amber;
+    });
+    return p;
+  }
+
+  function fallbackPlan() {
+    var p = {};
+    [1, 2].forEach(function (n) {
+      for (var b = 1; b <= 5; b++) p["p" + n + "b" + b] = COLORS.blue;
+      p["p" + n + "start"] = COLORS.blue;
+      p["p" + n + "coin"] = COLORS.blue;
+    });
+    return p;
+  }
+
+  var GAMES = [
+    { label: "Back to the menu", cmd: 'LEDBlinky.exe 4', plan: menuPlan,
+      say: "The game has ended, so RetroBat tells LEDBlinky to stop. Your buttons go back to the colours you chose for browsing." },
+    { label: "Pac-Man", cmd: 'LEDBlinky.exe "pacman" "MAME"', plan: function () { return gamePlan(0); },
+      say: "Pac-Man only uses the joystick, so only Start and Coin light." },
+    { label: "1942", cmd: 'LEDBlinky.exe "1942" "MAME"', plan: function () { return gamePlan(2); },
+      say: "1942 uses two buttons. LEDBlinky knows that from MAME, so only those two light." },
+    { label: "Metal Slug", cmd: 'LEDBlinky.exe "mslug" "MAME Neo Geo"', plan: function () { return gamePlan(3); },
+      say: "Neo Geo games are sent as a MAME system, so LEDBlinky uses MAME's control data for them too." },
+    { label: "Super Mario World", cmd: 'LEDBlinky.exe "Super Mario World (USA)" "snes"', plan: function () { return gamePlan(4); },
+      say: "Console games go under their system name. You give each system its own colours in LEDBlinky." },
+    { label: "A game LEDBlinky doesn't know", cmd: 'LEDBlinky.exe "Some New Game (USA)" "snes"', plan: fallbackPlan,
+      say: "LEDBlinky has no layout for this one, so it uses the default layout you set for that emulator. That is your fallback colour." }
+  ];
+
+  var chips = document.getElementById("chips");
+  var cmd = document.getElementById("cmd");
+  var say = document.getElementById("say");
+
+  GAMES.forEach(function (g, i) {
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = g.label;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () {
+      chips.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      show(g.plan());
+      cmd.textContent = g.cmd;
+      say.textContent = g.say;
+    });
+    li.appendChild(b);
+    chips.appendChild(li);
+  });
+
+  show(menuPlan());
+})();
+</script>
+</body>
+</html>

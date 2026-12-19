@@ -22,19 +22,19 @@ jobs:
 
       # Checks the install/uninstall/config logic. Does not block the build if it fails, so you still get the exe.
       - name: Self-test the core logic
-        run: dotnet run --project SetupCore.SelfTest -c Release
+        run: dotnet run --project BatLedBlinky.SelfTest -c Release
         continue-on-error: true
 
-      - name: Publish LEDBlinkySetup.exe (self-contained, single file)
-        run: dotnet publish SetupApp/SetupApp.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o out
+      - name: Publish BatLedBlinky.exe (self-contained, single file)
+        run: dotnet publish BatLedBlinky/BatLedBlinky.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LEDBlinkySetup-win-x64
-          path: out/LEDBlinkySetup.exe
+          name: BatLedBlinky-win-x64
+          path: out/BatLedBlinky.exe
 
       - name: Attach to release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: out/LEDBlinkySetup.exe
+          files: out/BatLedBlinky.exe

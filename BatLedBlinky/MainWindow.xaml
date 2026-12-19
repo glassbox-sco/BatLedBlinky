@@ -1,7 +1,7 @@
-<Window x:Class="LedBlinkySetup.MainWindow"
+<Window x:Class="BatLedBlinky.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LEDBlinky Setup" Icon="assets/icon.ico"
+        Title="BatLedBlinky" Icon="assets/icon.ico"
         Width="1040" Height="780" MinWidth="900" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
@@ -25,7 +25,7 @@
         <Image DockPanel.Dock="Left" Source="assets/icon-256.png" Width="56" Height="56" Margin="0,0,16,0"
                RenderOptions.BitmapScalingMode="HighQuality"/>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="LEDBlinky Setup" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock Text="BatLedBlinky" FontSize="24" FontWeight="SemiBold"/>
           <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0"
                      Text="Light your arcade buttons from RetroBat, with the colours you set in LEDBlinky"/>
         </StackPanel>
@@ -249,12 +249,70 @@
         </Grid>
       </TabItem>
 
+      <!-- ============================ ABOUT ============================ -->
+      <TabItem Header="About">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel HorizontalAlignment="Left" MaxWidth="660" Margin="0,4,12,24">
+
+            <StackPanel Orientation="Horizontal">
+              <Image Source="assets/icon-256.png" Width="112" Height="112" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <StackPanel Margin="24,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="AboutName" FontSize="32" FontWeight="SemiBold"/>
+                <TextBlock x:Name="AboutVersion" FontSize="16" FontWeight="SemiBold"
+                           Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"/>
+                <TextBlock x:Name="AboutMadeBy" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+              </StackPanel>
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,24,0,14">
+              <TextBlock x:Name="AboutDescription" TextWrapping="Wrap" LineHeight="21"/>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="140"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="Version"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="AboutVersionValue" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="Made in"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="AboutYearValue" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="Made by"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="AboutAuthorValue" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource Muted}" Text="Your settings"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="AboutFolderValue" TextWrapping="Wrap"/>
+              </Grid>
+            </Border>
+
+            <WrapPanel>
+              <Button x:Name="AboutGitHubButton" Content="Project on GitHub" Margin="0,0,10,10" Click="OpenLink_Click"/>
+              <Button x:Name="AboutWebsiteButton" Content="Website" Margin="0,0,10,10" Click="OpenLink_Click"/>
+              <Button x:Name="AboutIssuesButton" Content="Report a problem" Margin="0,0,10,10" Click="OpenLink_Click"/>
+              <Button Content="Open settings folder" Margin="0,0,10,10" Click="OpenDataFolder_Click"/>
+            </WrapPanel>
+
+            <TextBlock Style="{StaticResource Muted}" Margin="0,14,0,0"
+                       Text="BatLedBlinky is an independent project. It is not made by, affiliated with or endorsed by LEDBlinky, RetroBat or Ultimarc. Those names belong to their owners."/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
     </TabControl>
 
     <!-- Footer -->
     <Border Grid.Row="2" Padding="24,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
             Background="{StaticResource PanelBrush}">
-      <TextBlock x:Name="FooterText" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+      <DockPanel>
+        <TextBlock x:Name="FooterVersion" DockPanel.Dock="Right" Style="{StaticResource Muted}" Margin="16,0,0,0"/>
+        <TextBlock x:Name="FooterText" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
     </Border>
   </Grid>
 </Window>

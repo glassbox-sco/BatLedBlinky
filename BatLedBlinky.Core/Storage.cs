@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 
-namespace LedBlinkySetup.Core;
+namespace BatLedBlinky.Core;
 
 /// <summary>The app's own remembered choices (not the hook's config).</summary>
 public sealed class AppSettings
@@ -14,7 +14,7 @@ public sealed class AppSettings
     public bool Experimental { get; set; }
 
     public static string Dir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LedBlinkySetup");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BatLedBlinky");
 
     public static string FilePath => Path.Combine(Dir, "settings.json");
 

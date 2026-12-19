@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
-using LedBlinkySetup.Core;
+using BatLedBlinky.Core;
 
-namespace LedBlinkySetup;
+namespace BatLedBlinky;
 
 public partial class App : Application
 {
@@ -25,7 +25,7 @@ public partial class App : Application
 
         MessageBox.Show(
             "Something went wrong:\n\n" + e.Exception.Message + "\n\nDetails were saved to:\n" + file,
-            "LEDBlinky Setup", MessageBoxButton.OK, MessageBoxImage.Error);
+            "BatLedBlinky", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
 
         // If the main window never appeared there is nothing left to use: don't leave an invisible process behind.

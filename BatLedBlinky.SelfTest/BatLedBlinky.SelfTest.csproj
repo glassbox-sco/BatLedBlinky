@@ -6,11 +6,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <UseAppHost>false</UseAppHost>
-    <RootNamespace>LedBlinkySetup.SelfTest</RootNamespace>
+    <RootNamespace>BatLedBlinky.SelfTest</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SetupCore\SetupCore.csproj" />
+    <ProjectReference Include="..\BatLedBlinky.Core\BatLedBlinky.Core.csproj" />
   </ItemGroup>
 
 </Project>

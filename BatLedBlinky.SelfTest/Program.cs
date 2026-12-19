@@ -3,9 +3,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
-using LedBlinkySetup.Core;
+using BatLedBlinky.Core;
 
-namespace LedBlinkySetup.SelfTest;
+namespace BatLedBlinky.SelfTest;
 
 public static class Program
 {
@@ -167,6 +167,15 @@ public static class Program
             Check(s.RetroBatPath == @"D:\RB" && s.Experimental, "settings round trip");
             File.WriteAllText(sp, "garbage");
             Check(AppSettings.Load(sp).RetroBatPath == "", "broken settings file gives defaults");
+
+            Console.WriteLine("About info");
+            var ver = AppInfo.GetVersion(typeof(AppInfo).Assembly);
+            Check(System.Text.RegularExpressions.Regex.IsMatch(ver, @"^\d+\.\d+\.\d+$"), "version looks like 1.2.3 (got " + ver + ")");
+            Check(ver == "0.1.0", "version comes from Directory.Build.props (0.1.0)");
+            Check(AppInfo.Author == "Calum Roberts" && AppInfo.YearMade == 2026, "author and year are set");
+            Check(AppInfo.Copyright == "\u00a9 2026 Calum Roberts", "copyright line");
+            Check(AppInfo.Name == "BatLedBlinky", "app name");
+            Check(AppInfo.IssuesUrl.EndsWith("/issues") && AppInfo.RepositoryUrl.StartsWith("https://github.com/"), "links look right");
 
             Console.WriteLine("LEDBlinky path helper");
             var lbDir = Path.Combine(root, "LB");

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace LedBlinkySetup.Core;
+namespace BatLedBlinky.Core;
 
 public sealed record RunResult(int ExitCode, string Output, bool TimedOut);
 

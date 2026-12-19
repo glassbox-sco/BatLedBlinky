@@ -171,7 +171,7 @@ public static class Program
             Console.WriteLine("About info");
             var ver = AppInfo.GetVersion(typeof(AppInfo).Assembly);
             Check(System.Text.RegularExpressions.Regex.IsMatch(ver, @"^\d+\.\d+\.\d+$"), "version looks like 1.2.3 (got " + ver + ")");
-            Check(ver == "0.1.3", "version comes from Directory.Build.props (0.1.3)");
+            Check(ver == "0.1.4", "version comes from Directory.Build.props (0.1.4)");
             Check(AppInfo.Author == "Calum Roberts" && AppInfo.YearMade == 2026, "author and year are set");
             Check(AppInfo.Copyright == "\u00a9 2026 Calum Roberts", "copyright line");
             Check(AppInfo.Name == "BatLedBlinky", "app name");

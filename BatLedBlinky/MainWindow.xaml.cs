@@ -447,11 +447,11 @@ public partial class MainWindow : Window
     {
         AboutName.Text = AppInfo.Name;
         AboutVersion.Text = "Version " + AppInfo.Version;
-        AboutMadeBy.Text = $"Made in {AppInfo.YearMade} by {AppInfo.Author}";
+        AboutMadeBy.Text = $"Made in {AppInfo.YearMade} by {AppInfo.Author}. {AppInfo.BuiltWith}.";
         AboutDescription.Text = AppInfo.Description;
         AboutVersionValue.Text = AppInfo.Version;
         AboutYearValue.Text = AppInfo.YearMade.ToString();
-        AboutAuthorValue.Text = AppInfo.Author;
+        AboutAuthorValue.Text = AppInfo.Author + ", built with Claude";
         AboutFolderValue.Text = AppSettings.Dir;
         AboutGitHubButton.Tag = AppInfo.RepositoryUrl;
         AboutWebsiteButton.Tag = AppInfo.WebsiteUrl;

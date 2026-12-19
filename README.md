@@ -71,6 +71,6 @@ dotnet publish BatLedBlinky/BatLedBlinky.csproj -c Release -r win-x64 --self-con
 dotnet run --project BatLedBlinky.SelfTest
 ```
 
-Version 0.1.6 (beta). Made in 2026 by Calum Roberts, built with Claude (see [CONTRIBUTORS](CONTRIBUTORS.md)). The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.6` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
+Version 0.1.7 (beta). Made in 2026 by Calum Roberts, built with Claude (see [CONTRIBUTORS](CONTRIBUTORS.md)). The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.7` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
 
 Layout: `BatLedBlinky` is the window, `BatLedBlinky.Core` is the logic (install, config, log, test runner), `BatLedBlinky.SelfTest` checks it, `hook` holds the script RetroBat runs, `assets` holds the icon.

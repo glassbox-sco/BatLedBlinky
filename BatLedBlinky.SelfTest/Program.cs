@@ -171,14 +171,14 @@ public static class Program
             Console.WriteLine("About info");
             var ver = AppInfo.GetVersion(typeof(AppInfo).Assembly);
             Check(System.Text.RegularExpressions.Regex.IsMatch(ver, @"^\d+\.\d+\.\d+$"), "version looks like 1.2.3 (got " + ver + ")");
-            Check(ver == "0.1.6", "version comes from Directory.Build.props (0.1.6)");
+            Check(ver == "0.1.7", "version comes from Directory.Build.props (0.1.7)");
             Check(AppInfo.Author == "Calum Roberts" && AppInfo.YearMade == 2026, "author and year are set");
             Check(AppInfo.Copyright == "\u00a9 2026 Calum Roberts", "copyright line");
             Check(AppInfo.Name == "BatLedBlinky", "app name");
             Check(AppInfo.IssuesUrl.EndsWith("/issues") && AppInfo.RepositoryUrl.StartsWith("https://github.com/"), "links look right");
 
             Console.WriteLine("Update check");
-            Check(UpdateChecker.IsNewer("v0.1.6", "0.1.4"), "v0.1.6 is newer than 0.1.4");
+            Check(UpdateChecker.IsNewer("v0.1.7", "0.1.4"), "v0.1.7 is newer than 0.1.4");
             Check(UpdateChecker.IsNewer("0.2.0", "0.1.9"), "0.2.0 is newer than 0.1.9");
             Check(UpdateChecker.IsNewer("v1.0.0", "0.9.9"), "1.0.0 is newer than 0.9.9");
             Check(!UpdateChecker.IsNewer("v0.1.4", "0.1.4"), "same version is not newer");
@@ -186,15 +186,15 @@ public static class Program
             Check(!UpdateChecker.IsNewer("nonsense", "0.1.4"), "a tag that isn't a version is ignored");
             Check(!UpdateChecker.IsNewer(null, "0.1.4"), "null tag is ignored");
             Check(UpdateChecker.IsNewer("v0.1.10", "0.1.9"), "0.1.10 is newer than 0.1.9 (numbers, not text)");
-            Check(UpdateChecker.ApiUrl == "https://api.github.com/repos/glassbox-sco/BatLedBlinky/releases/latest", "API address");
-            var rel = UpdateChecker.ParseRelease("{\"tag_name\":\"v0.2.0\",\"html_url\":\"https://github.com/glassbox-sco/BatLedBlinky/releases/tag/v0.2.0\"}", "0.1.4");
+            Check(UpdateChecker.ApiUrl == "https://api.github.com/repos/glassbox-sco/BatLedBlinky/releases?per_page=20", "API address");
+            var rel = UpdateChecker.ParseReleases("{\"tag_name\":\"v0.2.0\",\"html_url\":\"https://github.com/glassbox-sco/BatLedBlinky/releases/tag/v0.2.0\"}", "0.1.4");
             Check(rel.Checked && rel.IsNewer && rel.LatestVersion == "0.2.0" && rel.Url.EndsWith("/tag/v0.2.0"), "newer release is reported");
-            var same = UpdateChecker.ParseRelease("{\"tag_name\":\"v0.1.4\",\"html_url\":\"https://github.com/x/y\"}", "0.1.4");
+            var same = UpdateChecker.ParseReleases("{\"tag_name\":\"v0.1.4\",\"html_url\":\"https://github.com/x/y\"}", "0.1.4");
             Check(same.Checked && !same.IsNewer, "same release is reported as up to date");
-            var evil = UpdateChecker.ParseRelease("{\"tag_name\":\"v9.0.0\",\"html_url\":\"https://evil.example/x\"}", "0.1.4");
+            var evil = UpdateChecker.ParseReleases("{\"tag_name\":\"v9.0.0\",\"html_url\":\"https://evil.example/x\"}", "0.1.4");
             Check(evil.IsNewer && evil.Url.StartsWith("https://github.com/glassbox-sco/"), "a non-GitHub link is replaced with the project's");
-            Check(!UpdateChecker.ParseRelease("not json", "0.1.4").Checked, "bad JSON means not checked");
-            Check(!UpdateChecker.ParseRelease("{}", "0.1.4").Checked, "no tag means not checked");
+            Check(!UpdateChecker.ParseReleases("not json", "0.1.4").Checked, "bad JSON means not checked");
+            { var r = UpdateChecker.ParseReleases("{}", "0.1.4"); Check(r.Checked && r.LatestVersion == "" && !r.IsNewer, "an answer with no tag means no release to offer"); }
             var ok = UpdateChecker.CheckAsync("0.1.4", new FakeHttp(System.Net.HttpStatusCode.OK, "{\"tag_name\":\"v0.3.0\"}")).GetAwaiter().GetResult();
             Check(ok.Checked && ok.IsNewer && ok.LatestVersion == "0.3.0", "a successful response is read");
             var nf = UpdateChecker.CheckAsync("0.1.4", new FakeHttp(System.Net.HttpStatusCode.NotFound, "{}")).GetAwaiter().GetResult();
@@ -203,7 +203,15 @@ public static class Program
             Check(!off.Checked && !off.IsNewer, "no network means not checked, and no crash");
             Check(new AppSettings().CheckForUpdates, "update check is on by default");
 
-            Console.WriteLine("LEDBlinky path helper");
+            
+            var lst = UpdateChecker.ParseReleases("[{\"tag_name\":\"v0.1.4\",\"prerelease\":true,\"html_url\":\"https://github.com/a/b/releases/tag/v0.1.4\"},{\"tag_name\":\"v0.1.9\",\"prerelease\":true,\"html_url\":\"https://github.com/a/b/releases/tag/v0.1.9\"},{\"tag_name\":\"v0.2.0\",\"draft\":true},{\"tag_name\":\"v0.1.2\"}]", "0.1.4");
+            Check(lst.Checked && lst.IsNewer && lst.LatestVersion == "0.1.9", "newest pre-release counts, drafts are skipped");
+            var none = UpdateChecker.ParseReleases("[]", "0.1.4");
+            Check(none.Checked && none.LatestVersion == "" && !none.IsNewer, "no releases yet is a normal answer");
+            Check(UpdateChecker.CheckAsync("0.1.4", new FakeHttp(System.Net.HttpStatusCode.NotFound, "{}")).GetAwaiter().GetResult().Problem.Contains("404"), "404 explains itself");
+            Check(UpdateChecker.CheckAsync("0.1.4", new FakeHttp(null, "")).GetAwaiter().GetResult().Problem.Contains("offline"), "network error shows the reason");
+
+Console.WriteLine("LEDBlinky path helper");
             var lbDir = Path.Combine(root, "LB");
             Directory.CreateDirectory(lbDir);
             Check(Detector.ResolveLedBlinkyExe(lbDir) == Path.Combine(lbDir, "LEDBlinky.exe"), "folder becomes folder/LEDBlinky.exe");

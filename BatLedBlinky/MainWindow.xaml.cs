@@ -476,9 +476,9 @@ public partial class MainWindow : Window
         }
         else if (manual)
         {
-            UpdateStatus.Text = result.Checked
-                ? $"You're up to date (version {AppInfo.Version})."
-                : "Couldn't check just now. Are you online?";
+            UpdateStatus.Text = !result.Checked ? result.Problem
+                : result.LatestVersion.Length == 0 ? "No releases have been published yet."
+                : $"You're up to date (version {AppInfo.Version}).";
         }
         else
         {

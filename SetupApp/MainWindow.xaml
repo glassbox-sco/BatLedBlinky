@@ -1,0 +1,260 @@
+<Window x:Class="LedBlinkySetup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LEDBlinky Setup" Icon="assets/icon.ico"
+        Width="1040" Height="780" MinWidth="900" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13">
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <Border Grid.Row="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}"
+            BorderThickness="0,0,0,1" Padding="24,16">
+      <DockPanel>
+        <Border x:Name="StatusPill" DockPanel.Dock="Right" CornerRadius="14" Padding="14,6"
+                VerticalAlignment="Center" Background="{StaticResource Panel2Brush}">
+          <TextBlock x:Name="StatusPillText" FontWeight="SemiBold" Text="Checking..."/>
+        </Border>
+        <Image DockPanel.Dock="Left" Source="assets/icon-256.png" Width="56" Height="56" Margin="0,0,16,0"
+               RenderOptions.BitmapScalingMode="HighQuality"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="LEDBlinky Setup" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0"
+                     Text="Light your arcade buttons from RetroBat, with the colours you set in LEDBlinky"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Tabs -->
+    <TabControl x:Name="Tabs" Grid.Row="1" Margin="24,16,24,0">
+
+      <!-- ============================ SETUP ============================ -->
+      <TabItem Header="Setup">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="0,0,12,0">
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource CardTitle}" Text="1.  Your RetroBat folder"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,12"
+                           Text="The folder that contains retrobat.exe and the emulationstation folder."/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="RetroBatBox" Grid.Column="0" TextChanged="PathBox_TextChanged"/>
+                  <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Click="BrowseRetroBat_Click"/>
+                  <Button Grid.Column="2" Content="Find it" Margin="8,0,0,0" Click="DetectRetroBat_Click"/>
+                </Grid>
+                <TextBlock x:Name="RetroBatStatus" Margin="0,10,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource CardTitle}" Text="2.  Your LEDBlinky program"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,12"
+                           Text="LEDBlinky.exe. Colours, button layout and fallback colours are all set up inside LEDBlinky itself."/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="LedBlinkyBox" Grid.Column="0" TextChanged="PathBox_TextChanged"/>
+                  <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Click="BrowseLedBlinky_Click"/>
+                  <Button Grid.Column="2" Content="Find it" Margin="8,0,0,0" Click="DetectLedBlinky_Click"/>
+                </Grid>
+                <TextBlock x:Name="LedBlinkyStatus" Margin="0,10,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource CardTitle}" Text="3.  Hooks"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,12"
+                           Text="Tiny scripts in RetroBat that tell LEDBlinky which game is starting and stopping."/>
+                <ItemsControl x:Name="HooksList">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,8" Margin="0,0,8,8">
+                        <StackPanel Orientation="Horizontal">
+                          <Ellipse Width="9" Height="9" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                          <TextBlock Text="{Binding Name}" FontFamily="Consolas"/>
+                          <TextBlock Text="{Binding State}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <CheckBox x:Name="ExperimentalBox" Margin="0,6,0,0"
+                          Content="Also install the experimental events (menu browsing, start-up, quit)"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="28,4,0,0"
+                           Text="game-start and game-end are the confirmed ones. The others are harmless if your RetroBat never fires them."/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                  <Button x:Name="InstallButton" Style="{StaticResource AccentButton}" Content="Install / update hooks"
+                          Click="Install_Click"/>
+                  <Button x:Name="RemoveButton" Content="Remove hooks" Margin="10,0,0,0" Click="Remove_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="ResultText" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"/>
+              </StackPanel>
+            </Border>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============================ SYSTEMS ============================ -->
+      <TabItem Header="Systems">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="2*"/>
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource Muted}" Margin="0,0,0,12"
+                     Text="Turns a RetroBat system into the emulator name LEDBlinky knows. LEDBlinky treats any name containing MAME as MAME and uses MAME's own control data, so arcade systems that use MAME ROM names are listed that way."/>
+
+          <DataGrid x:Name="MapGrid" Grid.Row="1" Grid.Column="0" AutoGenerateColumns="False"
+                    CanUserAddRows="True" CanUserDeleteRows="True" CanUserResizeRows="False"
+                    HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                    HorizontalGridLinesBrush="{StaticResource LineBrush}"
+                    Background="{StaticResource PanelBrush}" RowBackground="{StaticResource PanelBrush}"
+                    AlternatingRowBackground="{StaticResource PanelAltBrush}"
+                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1" RowHeight="34"
+                    Foreground="{StaticResource TextBrush}" SelectionMode="Single">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="RetroBat system" Width="*" Binding="{Binding SystemName}"
+                                  EditingElementStyle="{StaticResource CellEdit}"/>
+              <DataGridTextColumn Header="LEDBlinky emulator name" Width="2*" Binding="{Binding EmulatorName}"
+                                  EditingElementStyle="{StaticResource CellEdit}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <Border Style="{StaticResource Card}" Margin="0">
+              <StackPanel>
+                <TextBlock Style="{StaticResource CardTitle}" Text="Systems that aren't listed"/>
+                <CheckBox x:Name="PassSystemBox" Margin="0,12,0,0"
+                          Content="Send the RetroBat system name as the emulator"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="28,4,0,0"
+                           Text="For example snes, megadrive. Recommended."/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Fallback emulator name"/>
+                <TextBox x:Name="FallbackEmuBox"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0"
+                           Text="Sent only when the system can't be worked out. Leave empty to send no emulator name."/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Fallback ROM name"/>
+                <TextBox x:Name="FallbackRomBox"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0"
+                           Text="Sent only when no ROM can be found in what RetroBat passes. Leave empty to send nothing."/>
+
+                <TextBlock Style="{StaticResource Muted}" Margin="0,16,0,0"
+                           Text="Fallback colours for games LEDBlinky doesn't know are set in LEDBlinky: define a default control layout for the emulator, or for all emulators, in its Controls Editor."/>
+              </StackPanel>
+            </Border>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,14,0,10">
+            <Button x:Name="SaveMapButton" Style="{StaticResource AccentButton}" Content="Save changes" Click="SaveMap_Click"/>
+            <Button Content="Reset to defaults" Margin="10,0,0,0" Click="ResetMap_Click"/>
+            <TextBlock x:Name="SaveMapResult" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="{StaticResource MutedBrush}"/>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================ TEST ============================ -->
+      <TabItem Header="Test">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+
+          <Border Grid.Row="0" Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource CardTitle}" Text="Try a game without starting RetroBat"/>
+              <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0"
+                         Text="This runs the very same hook script RetroBat uses. Preview only shows what would be sent. The other buttons really send it to LEDBlinky, so watch your buttons."/>
+              <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="200"/>
+                  <ColumnDefinition Width="16"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                  <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,6" Text="RetroBat system"/>
+                  <TextBox x:Name="TestSystemBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,6" Text="ROM file name (or a full path)"/>
+                  <TextBox x:Name="TestRomBox"/>
+                </StackPanel>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                <Button x:Name="PreviewButton" Content="Preview (sends nothing)" Click="Preview_Click"/>
+                <Button x:Name="StartButton" Style="{StaticResource AccentButton}" Content="Send game start" Margin="10,0,0,0" Click="SendStart_Click"/>
+                <Button x:Name="StopButton" Content="Send game stop" Margin="10,0,0,0" Click="SendStop_Click"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBox x:Name="TestOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                   FontFamily="Consolas" VerticalContentAlignment="Top" Margin="0,0,0,10"/>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================ LOG ============================ -->
+      <TabItem x:Name="LogTab" Header="Log">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+
+          <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="Refresh" Click="RefreshLog_Click"/>
+            <Button Content="Open log file" Margin="10,0,0,0" Click="OpenLog_Click"/>
+            <Button Content="Clear" Margin="10,0,0,0" Click="ClearLog_Click"/>
+            <CheckBox x:Name="AutoRefreshBox" Content="Auto-refresh" IsChecked="True" Margin="20,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+
+          <TextBox x:Name="LogBox" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                   FontFamily="Consolas" VerticalContentAlignment="Top" Margin="0,0,0,10"/>
+        </Grid>
+      </TabItem>
+
+    </TabControl>
+
+    <!-- Footer -->
+    <Border Grid.Row="2" Padding="24,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+            Background="{StaticResource PanelBrush}">
+      <TextBlock x:Name="FooterText" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+    </Border>
+  </Grid>
+</Window>

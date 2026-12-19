@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # Checks the install/uninstall/config logic. Does not block the build if it fails, so you still get the exe.
+      - name: Self-test the core logic
+        run: dotnet run --project SetupCore.SelfTest -c Release
+        continue-on-error: true
+
+      - name: Publish LEDBlinkySetup.exe (self-contained, single file)
+        run: dotnet publish SetupApp/SetupApp.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LEDBlinkySetup-win-x64
+          path: out/LEDBlinkySetup.exe
+
+      - name: Attach to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/LEDBlinkySetup.exe

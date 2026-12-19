@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>LedBlinkySetup.Core</RootNamespace>
+    <AssemblyName>LedBlinkySetup.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The hook script and its default config travel inside the app, so the exe is all you need. -->
+    <EmbeddedResource Include="..\hook\ledblinky-hook.ps1" LogicalName="ledblinky-hook.ps1" />
+    <EmbeddedResource Include="..\hook\ledblinky-hook.json" LogicalName="ledblinky-hook.json" />
+  </ItemGroup>
+
+</Project>

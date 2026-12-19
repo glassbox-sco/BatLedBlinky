@@ -15,7 +15,7 @@ RetroBat ends a game    ->  hook script  ->  LEDBlinky.exe 4
 
 1. Open the **Actions** tab on GitHub, open the latest green `build` run, and download **BatLedBlinky-win-x64** from Artifacts. (Or download `BatLedBlinky.exe` from Releases once a release exists.)
 2. Unzip it and double-click `BatLedBlinky.exe`. It is one self-contained file: nothing else to install.
-3. Windows SmartScreen may say "Windows protected your PC", because the exe isn't code-signed. Click **More info**, then **Run anyway**.
+3. Windows will probably show a blue **"Windows protected your PC"** screen. See *Why Windows SmartScreen warns about this app* below. Click **More info**, then **Run anyway**.
 
 ## Use it
 
@@ -27,6 +27,16 @@ RetroBat ends a game    ->  hook script  ->  LEDBlinky.exe 4
 - **About:** version, year made, author, and links to the project page and issue tracker.
 
 Website: <https://glassbox-sco.github.io/BatLedBlinky/> (served from the `docs` folder).
+
+## Why Windows SmartScreen warns about this app
+
+The first time you run BatLedBlinky, Microsoft SmartScreen will probably stop it with a blue "Windows protected your PC" message. This is expected, and it is not a virus verdict.
+
+SmartScreen doesn't scan the file for malware here. It judges how well known a program is. A new app that is not digitally signed and has been downloaded by very few people has no track record yet, so Windows asks you to confirm. Signing an app needs a paid code-signing certificate, which this free hobby project doesn't have. As more people run it, the warning may fade, but it may never fully go away.
+
+To run it anyway, click **More info**, then **Run anyway**. You only need to do this once per downloaded copy.
+
+If you would rather not trust a download, you don't have to. The full source is in this repository, and the exe is built from it by GitHub Actions, so you can read the code and build it yourself (see *Building it yourself* below).
 
 ## Colours and fallback colours live in LEDBlinky
 

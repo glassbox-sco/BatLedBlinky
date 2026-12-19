@@ -489,7 +489,7 @@
   <div class="wrap">
     <div class="sec-head"><h2 id="setup-h">Set it up in five steps</h2></div>
     <ol class="steps">
-      <li><div><strong>Download and run BatLedBlinky.exe</strong><p>It is one file with nothing to install. Windows may say it doesn't recognise the app, because it isn't code-signed. Choose More info, then Run anyway.</p></div></li>
+      <li><div><strong>Download and run BatLedBlinky.exe</strong><p>It is one file with nothing to install. Windows will probably show a blue "Windows protected your PC" screen. That is expected, and there's a short explanation below. Choose More info, then Run anyway.</p></div></li>
       <li><div><strong>Pick your RetroBat folder and LEDBlinky.exe</strong><p>The Find it buttons look in the usual places for you.</p></div></li>
       <li><div><strong>Press Install / update hooks, then restart RetroBat</strong><p>The status dots on the Setup tab show what is installed.</p></div></li>
       <li><div><strong>Set your colours in LEDBlinky</strong><p>For games it doesn't know, give the emulator a default layout. That is your fallback colour.</p></div></li>
@@ -503,6 +503,7 @@
     <div class="sec-head"><h2 id="faq-h">Good to know</h2></div>
     <div class="faq">
       <details><summary>Is this tested on a real cabinet?</summary><p>Yes, on the author's own cabinet with RetroBat, LEDBlinky and an I-PAC Ultimate I/O. It is still a first beta, so other setups may behave differently. If a game doesn't light, the Log tab shows what RetroBat sent. Please report anything odd.</p></details>
+      <details><summary>Why does Windows SmartScreen warn about it?</summary><p>SmartScreen doesn't scan the file for malware here. It judges how well known a program is. A new app that isn't digitally signed, and that few people have downloaded, has no track record yet, so Windows asks you to confirm. Signing needs a paid certificate, which this free hobby project doesn't have. Click More info, then Run anyway. If you'd rather not trust a download, the full source is on GitHub and you can build it yourself.</p></details>
       <details><summary>Does it replace LEDBlinky?</summary><p>No. You still need LEDBlinky, set up for your I-PAC and your buttons. BatLedBlinky only tells it which game RetroBat is starting.</p></details>
       <details><summary>Where do I choose the colours?</summary><p>In LEDBlinky's Controls Editor. A game LEDBlinky has no layout for lights nothing unless you've defined a default layout for that emulator or for all emulators.</p></details>
       <details><summary>Which RetroBat events does it use?</summary><p>Game start and game end, the two RetroBat script events confirmed to exist. An optional setting also installs hooks for menu browsing, start-up and quit. They do nothing if your RetroBat never fires them.</p></details>

@@ -37,7 +37,7 @@
 
       <!-- ============================ SETUP ============================ -->
       <TabItem Header="Setup">
-        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden" TextElement.Foreground="{StaticResource TextBrush}">
           <StackPanel Margin="0,0,12,0">
 
             <Border Style="{StaticResource Card}">
@@ -154,7 +154,7 @@
             </DataGrid.Columns>
           </DataGrid>
 
-          <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Hidden">
+          <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Hidden" TextElement.Foreground="{StaticResource TextBrush}">
             <Border Style="{StaticResource Card}" Margin="0">
               <StackPanel>
                 <TextBlock Style="{StaticResource CardTitle}" Text="Systems that aren't listed"/>
@@ -252,7 +252,7 @@
 
       <!-- ============================ ABOUT ============================ -->
       <TabItem Header="About">
-        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden" TextElement.Foreground="{StaticResource TextBrush}">
           <StackPanel HorizontalAlignment="Left" MaxWidth="660" Margin="0,4,12,24">
 
             <StackPanel Orientation="Horizontal">

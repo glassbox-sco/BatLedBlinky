@@ -178,6 +178,7 @@
 
     <!-- Tabs -->
     <Style TargetType="TabControl">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Padding" Value="0"/>

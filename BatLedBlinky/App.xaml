@@ -17,6 +17,17 @@
     <SolidColorBrush x:Key="AccentTextBrush" Color="#05202D"/>
     <SolidColorBrush x:Key="SelectBrush" Color="#2A3A5A"/>
 
+    <!-- Windows' own selection colours are grey with black text when a control isn't focused.
+         Replace them so nothing in the app falls back to dark-on-grey. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2A3A5A"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#E8ECF5"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2A3A5A"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#E8ECF5"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#212739"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#E8ECF5"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#171B26"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#E8ECF5"/>
+
     <!-- Cards and text -->
     <Style x:Key="Card" TargetType="Border">
       <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
@@ -201,6 +212,16 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Padding" Value="12,9"/>
       <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
+    <Style TargetType="DataGridRow">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Style.Triggers>
+        <Trigger Property="IsSelected" Value="True">
+          <Setter Property="Background" Value="{StaticResource SelectBrush}"/>
+          <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        </Trigger>
+      </Style.Triggers>
     </Style>
 
     <Style TargetType="DataGridCell">

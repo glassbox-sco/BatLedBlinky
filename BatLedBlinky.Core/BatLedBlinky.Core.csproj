@@ -12,6 +12,10 @@
     <!-- The hook script and its default config travel inside the app, so the exe is all you need. -->
     <EmbeddedResource Include="..\hook\ledblinky-hook.ps1" LogicalName="ledblinky-hook.ps1" />
     <EmbeddedResource Include="..\hook\ledblinky-hook.json" LogicalName="ledblinky-hook.json" />
+    <!-- The fast hook program, when the build has made it (the workflow publishes it to hook\bin first).
+         Without it, the app installs the PowerShell hook as before. -->
+    <EmbeddedResource Include="..\hook\bin\ledblinky-hook.exe" LogicalName="ledblinky-hook.exe"
+                      Condition="Exists('..\hook\bin\ledblinky-hook.exe')" />
   </ItemGroup>
 
 </Project>

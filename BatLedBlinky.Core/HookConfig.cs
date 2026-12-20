@@ -12,6 +12,19 @@ public static class HookResources
     public static string Script => Read("ledblinky-hook.ps1");
     public static string DefaultConfigJson => Read("ledblinky-hook.json");
 
+    /// <summary>The fast hook program (ledblinky-hook.exe), or null when this build doesn't include it.</summary>
+    public static byte[]? HookExe
+    {
+        get
+        {
+            using var stream = typeof(HookResources).Assembly.GetManifestResourceStream("ledblinky-hook.exe");
+            if (stream == null) return null;
+            using var ms = new MemoryStream();
+            stream.CopyTo(ms);
+            return ms.ToArray();
+        }
+    }
+
     static string Read(string name)
     {
         var asm = typeof(HookResources).Assembly;

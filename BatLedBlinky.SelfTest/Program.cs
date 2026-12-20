@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -166,10 +167,76 @@ public static class Program
             File.WriteAllText(sp, "garbage");
             Check(AppSettings.Load(sp).RetroBatPath == "", "broken settings file gives defaults");
 
+            Console.WriteLine("Fast hook program (ledblinky-hook.exe)");
+            var hs = HookSettings.Parse(HookResources.DefaultConfigJson);
+            Check(hs.SystemToEmulator["FBNEO"] == "MAME FBNeo" && hs.PassSystemAsEmulator && hs.Events["game-start"] && hs.LogMaxKB == 512,
+                "reads the same ledblinky-hook.json, without reflection");
+            var g = HookLogic.GetGameInfo(new[] { "mame", "mame", @"C:\RetroBat\roms\mame\sf2.zip" }, hs);
+            Check(g.Rom == "sf2" && g.System == "mame", "finds the ROM and system in a game-start's arguments");
+            g = HookLogic.GetGameInfo(new[] { "snes", "snes9x", "\"C:\\RetroBat\\roms\\snes\\Super Mario World (USA).zip\"" }, hs);
+            Check(g.Rom == "Super Mario World (USA)" && g.System == "snes", "handles quotes, spaces and brackets");
+            g = HookLogic.GetGameInfo(new[] { @"C:\RetroBat\emulators\retroarch\retroarch.exe", @"D:\Games\psx\Crash.cue", @"C:\RetroBat\roms\psx\ff7.m3u" }, hs);
+            Check(g.Rom == "ff7" && g.System == "psx", "prefers the path under roms, ignores the emulator's .exe");
+            g = HookLogic.GetGameInfo(new[] { @"D:\Games\psx\Crash.cue" }, hs);
+            Check(g.Rom == "Crash" && g.System == "psx", "without a roms folder, the parent folder is the system");
+            g = HookLogic.GetGameInfo(new[] { "cps2" }, hs);
+            Check(g.Rom == null && g.System == "cps2", "a known system name on its own is recognised");
+            Check(HookLogic.EmulatorName("fbneo", hs) == "MAME FBNeo" && HookLogic.EmulatorName("snes", hs) == "snes", "same emulator names as the script");
+
+            var plan = HookLogic.Plan("game-start", new[] { "mame", @"C:\RetroBat\roms\mame\sf2.zip" }, hs);
+            Check(plan.LedBlinkyArgs == "\"sf2\" \"MAME\"", "game start: LEDBlinky.exe \"sf2\" \"MAME\"");
+            Check(HookLogic.Plan("game-selected", new[] { @"C:\RetroBat\roms\cps2\sfa3.zip" }, hs).LedBlinkyArgs == "9 \"sfa3\" \"MAME CPS2\"", "game selected: 9 rom emulator");
+            Check(HookLogic.Plan("system-selected", new[] { "cps2" }, hs).LedBlinkyArgs == "8 \"MAME CPS2\"", "system selected: 8 emulator");
+            Check(HookLogic.Plan("game-end", Array.Empty<string>(), hs).LedBlinkyArgs == "4" &&
+                  HookLogic.Plan("startup", Array.Empty<string>(), hs).LedBlinkyArgs == "1" &&
+                  HookLogic.Plan("quit", Array.Empty<string>(), hs).LedBlinkyArgs == "2", "game end 4, startup 1, quit 2");
+            Check(HookLogic.Plan("nonsense", Array.Empty<string>(), hs).LedBlinkyArgs == null, "unknown events send nothing");
+            var noRom = HookLogic.Plan("game-start", new[] { "mame" }, hs);
+            Check(noRom.LedBlinkyArgs == null && noRom.Notes.Any(n => n.Contains("no ROM found")), "no ROM: nothing sent, and the log says why");
+            var hsOff = HookSettings.Parse("{ \"Events\": { \"game-selected\": false }, \"FallbackRom\": \"default\", \"SystemToEmulator\": {} }");
+            Check(HookLogic.Plan("game-selected", new[] { @"C:\r\roms\mame\a.zip" }, hsOff).LedBlinkyArgs == null, "a disabled event sends nothing");
+            Check(HookLogic.Plan("game-start", Array.Empty<string>(), hsOff).LedBlinkyArgs == "\"default\"", "FallbackRom is used for a game start with no ROM");
+
+            var hookDir = Path.Combine(root, "hookdir");
+            Directory.CreateDirectory(hookDir);
+            var fakeLb = Path.Combine(root, "LB", "LEDBlinky.exe");
+            Directory.CreateDirectory(Path.GetDirectoryName(fakeLb)!);
+            File.WriteAllText(fakeLb, "");
+            var cfgJson = HookResources.DefaultConfigJson.Replace(@"C:\\LEDBlinky\\LEDBlinky.exe", fakeLb.Replace("\\", "\\\\"));
+            File.WriteAllText(Path.Combine(hookDir, HookProgram.ConfigName), cfgJson);
+            var launched = new List<(string Exe, string Args)>();
+            Check(HookProgram.Run(new[] { "game-selected", "cps2", @"C:\RetroBat\roms\cps2\sfa3.zip" }, hookDir, (e, a) => launched.Add((e, a))) == 0,
+                "the program always exits 0");
+            Check(launched.Count == 1 && launched[0].Exe == fakeLb && launched[0].Args == "9 \"sfa3\" \"MAME CPS2\"", "it starts LEDBlinky.exe with the right command");
+            var hookLog = File.ReadAllText(Path.Combine(hookDir, HookProgram.LogName));
+            Check(hookLog.Contains("EVENT game-selected  args: [cps2] [C:\\RetroBat\\roms\\cps2\\sfa3.zip]") &&
+                  hookLog.Contains("-> LEDBlinky.exe 9 \"sfa3\" \"MAME CPS2\""), "it writes the same log as the script");
+            var printed = new StringWriter();
+            launched.Clear();
+            HookProgram.Run(new[] { "-EventName", "game-start", "-DryRun", @"C:\RetroBat\roms\mame\sf2.zip" }, hookDir, (e, a) => launched.Add((e, a)), printed);
+            Check(launched.Count == 0 && printed.ToString().Contains("-> LEDBlinky.exe \"sf2\" \"MAME\""), "a dry run prints instead of sending (script-style arguments work too)");
+            Check(HookProgram.Run(new[] { "game-start" }, Path.Combine(root, "nowhere"), (e, a) => launched.Add((e, a))) == 0 && launched.Count == 0,
+                "a missing config never fails the launch");
+
+            Console.WriteLine("Installing the fast hook");
+            var rbFast = FakeRetroBat(Path.Combine(root, "fast"));
+            var fakeExeBytes = new byte[] { 0x4D, 0x5A, 1, 2, 3 };
+            var fastLog = HookInstaller.Install(rbFast, exe, fakeExeBytes);
+            Check(File.ReadAllBytes(HookPaths.ExeFile(rbFast)).SequenceEqual(fakeExeBytes) && File.Exists(HookPaths.ScriptFile(rbFast)),
+                "installs ledblinky-hook.exe, and keeps the script as a fallback");
+            var fastWrapper = File.ReadAllText(HookPaths.WrapperFile(rbFast, "game-selected"));
+            Check(fastWrapper.Contains("\"%~dp0..\\_ledblinky\\ledblinky-hook.exe\" game-selected %*") && !fastWrapper.Contains("powershell"),
+                "the hooks call the fast program, not PowerShell");
+            Check(fastLog.Any(l => l.Contains("fast hook program")), "the user is told");
+            HookInstaller.Install(rbFast, exe, null);
+            Check(File.ReadAllText(HookPaths.WrapperFile(rbFast, "game-selected")).Contains("powershell.exe"), "a build without the program falls back to PowerShell");
+            Check(HookRunner.BuildExeArguments("game-start", true, new[] { "mame", @"C:\x y\sf2.zip" }) == "game-start --dry-run \"mame\" \"C:\\x y\\sf2.zip\"",
+                "the Test tab runs the program with the right arguments");
+
             Console.WriteLine("About info");
             var ver = AppInfo.GetVersion(typeof(AppInfo).Assembly);
             Check(System.Text.RegularExpressions.Regex.IsMatch(ver, @"^\d+\.\d+\.\d+$"), "version looks like 1.2.3 (got " + ver + ")");
-            Check(ver == "0.1.8", "version comes from Directory.Build.props (0.1.8)");
+            Check(ver == "0.1.9", "version comes from Directory.Build.props (0.1.9)");
             Check(AppInfo.Author == "Calum Roberts" && AppInfo.YearMade == 2026, "author and year are set");
             Check(AppInfo.Copyright == "\u00a9 2026 Calum Roberts", "copyright line");
             Check(AppInfo.Name == "BatLedBlinky", "app name");

@@ -341,7 +341,9 @@ public partial class MainWindow : Window
     async Task RunTestAsync(bool dryRun, bool stop)
     {
         var rb = RetroBatPath;
-        var script = HookInstaller.LooksLikeRetroBat(rb) ? HookPaths.ScriptFile(rb) : "";
+        // The same hook RetroBat runs: the fast program when installed, otherwise the PowerShell script.
+        var script = !HookInstaller.LooksLikeRetroBat(rb) ? ""
+            : File.Exists(HookPaths.ExeFile(rb)) ? HookPaths.ExeFile(rb) : HookPaths.ScriptFile(rb);
         if (script.Length == 0 || !File.Exists(script))
         {
             TestOutput.Text = "Install the hooks first (Setup tab).";

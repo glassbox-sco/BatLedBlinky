@@ -11,6 +11,7 @@ public static class HookPaths
     public const string WrapperName = "ledblinky-nowait.bat";
     public const string SharedFolder = "_ledblinky";
     public const string ScriptName = "ledblinky-hook.ps1";
+    public const string ExeName = "ledblinky-hook.exe";
     public const string ConfigName = "ledblinky-hook.json";
     public const string LogName = "ledblinky-hook.log";
 
@@ -26,6 +27,7 @@ public static class HookPaths
 
     public static string SharedDir(string retroBat) => Path.Combine(ScriptsDir(retroBat), SharedFolder);
     public static string ScriptFile(string retroBat) => Path.Combine(SharedDir(retroBat), ScriptName);
+    public static string ExeFile(string retroBat) => Path.Combine(SharedDir(retroBat), ExeName);
     public static string ConfigFile(string retroBat) => Path.Combine(SharedDir(retroBat), ConfigName);
     public static string LogFile(string retroBat) => Path.Combine(SharedDir(retroBat), LogName);
     public static string WrapperFile(string retroBat, string eventName) =>
@@ -50,22 +52,35 @@ public static class HookInstaller
         foreach (var e in HookPaths.AllEvents)
             events[e] = File.Exists(HookPaths.WrapperFile(retroBat!, e));
 
-        return new InstallState(true, File.Exists(HookPaths.ScriptFile(retroBat!)), events);
+        return new InstallState(true,
+            File.Exists(HookPaths.ScriptFile(retroBat!)) || File.Exists(HookPaths.ExeFile(retroBat!)), events);
     }
 
-    /// <summary>Contents of the little .bat that RetroBat runs for an event.</summary>
-    public static string WrapperContent(string eventName) => string.Join("\r\n", new[]
+    /// <summary>
+    /// Contents of the little .bat that RetroBat runs for an event. With <paramref name="useExe"/> it calls the fast
+    /// hook program, which starts in milliseconds; otherwise the PowerShell script, which takes a moment to start.
+    /// </summary>
+    public static string WrapperContent(string eventName, bool useExe = false) => string.Join("\r\n", new[]
     {
         "@echo off",
         "rem Calls the shared LEDBlinky hook. Never blocks or fails the game launch.",
-        "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%~dp0..\\" +
-            HookPaths.SharedFolder + "\\" + HookPaths.ScriptName + "\" -EventName " + eventName + " %*",
+        useExe
+            ? "\"%~dp0..\\" + HookPaths.SharedFolder + "\\" + HookPaths.ExeName + "\" " + eventName + " %*"
+            : "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%~dp0..\\" +
+              HookPaths.SharedFolder + "\\" + HookPaths.ScriptName + "\" -EventName " + eventName + " %*",
         "exit /b 0",
         ""
     });
 
     /// <summary>Installs or updates the hooks. Returns a human-readable list of what was done.</summary>
-    public static IReadOnlyList<string> Install(string retroBat, string ledBlinkyExe)
+    public static IReadOnlyList<string> Install(string retroBat, string ledBlinkyExe) =>
+        Install(retroBat, ledBlinkyExe, HookResources.HookExe);
+
+    /// <summary>
+    /// Installs or updates the hooks. <paramref name="hookExe"/> is the fast hook program; when it is null (a build
+    /// without it) the hooks use the PowerShell script instead. The script is installed either way.
+    /// </summary>
+    public static IReadOnlyList<string> Install(string retroBat, string ledBlinkyExe, byte[]? hookExe)
     {
         if (!LooksLikeRetroBat(retroBat))
             throw new InvalidOperationException(
@@ -78,6 +93,21 @@ public static class HookInstaller
         // Plain ASCII/UTF-8 without a BOM: Windows PowerShell 5.1 reads BOM-less files as ANSI, so the script stays ASCII.
         File.WriteAllText(HookPaths.ScriptFile(retroBat), HookResources.Script, new UTF8Encoding(false));
         done.Add("Installed the hook script.");
+
+        bool useExe = false;
+        if (hookExe != null)
+        {
+            try
+            {
+                WriteWithRetry(HookPaths.ExeFile(retroBat), hookExe);
+                useExe = true;
+                done.Add("Installed the fast hook program (ledblinky-hook.exe).");
+            }
+            catch (Exception ex)
+            {
+                done.Add("Couldn't install the fast hook program, so the PowerShell hook is used: " + ex.Message);
+            }
+        }
 
         var cfgFile = HookPaths.ConfigFile(retroBat);
         HookConfig? cfg = null;
@@ -114,11 +144,29 @@ public static class HookInstaller
         {
             var file = HookPaths.WrapperFile(retroBat, e);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllText(file, WrapperContent(e), Encoding.ASCII);
+            File.WriteAllText(file, WrapperContent(e, useExe), Encoding.ASCII);
             done.Add($"Installed hook for {e}.");
         }
 
         return done;
+    }
+
+    /// <summary>RetroBat may be running the hook at that very moment; it only takes milliseconds, so try again.</summary>
+    static void WriteWithRetry(string path, byte[] bytes)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                if (File.Exists(path) && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes)) return;
+                File.WriteAllBytes(path, bytes);
+                return;
+            }
+            catch (IOException) when (attempt < 10)
+            {
+                System.Threading.Thread.Sleep(100);
+            }
+        }
     }
 
     /// <summary>Removes the per-event hooks. The shared folder (settings and log) is left in place.</summary>

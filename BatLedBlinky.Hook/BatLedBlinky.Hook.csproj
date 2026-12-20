@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ledblinky-hook.exe: what RetroBat runs for every event (each game you scroll past, each game start...).
+    Published ahead-of-time compiled, so it starts in a few milliseconds instead of the half second or so
+    PowerShell needs. WinExe: no console window flashes up. The logic lives in BatLedBlinky.Core/HookLogic.cs.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>BatLedBlinky.Hook</RootNamespace>
+    <AssemblyName>ledblinky-hook</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <StripSymbols>true</StripSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\BatLedBlinky.Core\HookLogic.cs" Link="HookLogic.cs" />
+  </ItemGroup>
+
+</Project>

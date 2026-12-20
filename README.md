@@ -5,8 +5,8 @@
 A Windows app that connects **RetroBat** to **LEDBlinky**, so your arcade buttons light up with the colours you define in LEDBlinky for whichever game is starting. No custom lighting engine: LEDBlinky already talks to your I-PAC Ultimate I/O. This app installs and manages the small RetroBat hooks that tell it what is launching.
 
 ```
-RetroBat starts a game  ->  hook script  ->  LEDBlinky.exe "sf2" "MAME"
-RetroBat ends a game    ->  hook script  ->  LEDBlinky.exe 4
+RetroBat starts a game  ->  ledblinky-hook.exe  ->  LEDBlinky.exe "sf2" "MAME"
+RetroBat ends a game    ->  ledblinky-hook.exe  ->  LEDBlinky.exe 4
 ```
 
 **Status: first beta, working on the author's own cabinet** (RetroBat, LEDBlinky, I-PAC Ultimate I/O). Other setups may differ. What RetroBat passes to its scripts is not documented anywhere I could find, so the hook logs everything it receives. If a game doesn't light, the log shows why.
@@ -56,13 +56,17 @@ The app never chooses colours. LEDBlinky does, from what you set up in its **Con
 
 BatLedBlinky installs hooks for six RetroBat script events: `game-start` and `game-end` (LEDBlinky game start and stop), `game-selected` and `system-selected` (LEDBlinky events 9 and 8, so your buttons follow what you highlight in the menus), and `startup` and `quit` (LEDBlinky events 1 and 2, for RetroBat opening and closing). All six work on the author's cabinet.
 
+The hooks run **`ledblinky-hook.exe`**, a tiny program compiled ahead of time, so it starts in a few milliseconds. (Earlier versions ran a PowerShell script, which takes a noticeable moment to start for every game you scroll past.) It reads the same `ledblinky-hook.json`, makes the same decisions and writes the same log. The PowerShell script is still installed alongside it, as a fallback. To get the fast hook, press **Install / update hooks** once after updating the app.
+
+If the buttons still lag a second behind the menu, that's LEDBlinky's own *Demo Scroll Delay* setting (its wait after you stop scrolling): set it to 0 in LEDBlinky's configuration or in [BatLedColours](https://github.com/glassbox-sco/BatLedColours).
+
 ## If something doesn't work
 
 Open the **Log** tab after launching a game and look for the `EVENT game-start  args: ...` line: it shows exactly what RetroBat sent. Common causes: a wrong LEDBlinky path (the log says so), a system missing from the Systems table so the name sent doesn't match an emulator in LEDBlinky, or LEDBlinky having no layout for the game and no default layout. If the app itself crashes, it saves `crash.log` in `%AppData%\BatLedBlinky`.
 
 ## No app? Scripts only
 
-`Install.bat` and `Install-RetroBat-LEDBlinky.ps1` do the same install without a window, and `Test-Hook.bat` does a dry run. Both use the same `hook/ledblinky-hook.ps1` the app embeds.
+`Install.bat` and `Install-RetroBat-LEDBlinky.ps1` do the same install without a window, and `Test-Hook.bat` does a dry run. Both use the PowerShell version, `hook/ledblinky-hook.ps1`, which the app also installs as a fallback.
 
 ## Building it yourself
 
@@ -73,4 +77,4 @@ dotnet run --project BatLedBlinky.SelfTest
 
 Version 0.1.8 (beta). Made in 2026 by Calum Roberts, built with Claude (see [CONTRIBUTORS](CONTRIBUTORS.md)). The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.8` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
 
-Layout: `BatLedBlinky` is the window, `BatLedBlinky.Core` is the logic (install, config, log, test runner), `BatLedBlinky.SelfTest` checks it, `hook` holds the script RetroBat runs, `assets` holds the icon.
+Layout: `BatLedBlinky` is the window, `BatLedBlinky.Core` is the logic (install, config, log, test runner), `BatLedBlinky.Hook` is the fast hook program RetroBat runs (its logic is in `BatLedBlinky.Core/HookLogic.cs`), `BatLedBlinky.SelfTest` checks it, `hook` holds the PowerShell version and the default settings, `assets` holds the icon.

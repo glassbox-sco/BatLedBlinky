@@ -25,6 +25,26 @@ jobs:
         run: dotnet run --project BatLedBlinky.SelfTest -c Release
         continue-on-error: true
 
+      # The fast hook RetroBat runs for every event. Compiled ahead of time so it starts in milliseconds.
+      # It goes to hook\bin, where the app picks it up and carries it inside BatLedBlinky.exe.
+      - name: Publish the fast hook (ledblinky-hook.exe)
+        run: dotnet publish BatLedBlinky.Hook/BatLedBlinky.Hook.csproj -c Release -r win-x64 -o hook/bin
+
+      - name: Check the fast hook works, and time it against the PowerShell hook
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP 'hooktest'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Copy-Item hook/bin/ledblinky-hook.exe, hook/ledblinky-hook.ps1, hook/ledblinky-hook.json $d
+          $rom = 'C:\RetroBat\roms\cps2\sfa3.zip'
+          Start-Process -FilePath "$d\ledblinky-hook.exe" -ArgumentList "game-selected --dry-run `"$rom`"" -Wait -NoNewWindow
+          $log = Get-Content "$d\ledblinky-hook.log" -Raw
+          Write-Host $log
+          if ($log -notmatch [regex]::Escape('-> LEDBlinky.exe 9 "sfa3" "MAME CPS2"')) { Write-Error 'The fast hook did not decide what the script would'; exit 1 }
+          $fast = (1..5 | ForEach-Object { (Measure-Command { Start-Process -FilePath "$d\ledblinky-hook.exe" -ArgumentList "game-selected --dry-run `"$rom`"" -Wait -NoNewWindow }).TotalMilliseconds } | Measure-Object -Average).Average
+          $slow = (1..5 | ForEach-Object { (Measure-Command { powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$d\ledblinky-hook.ps1" -EventName game-selected -DryRun $rom | Out-Null }).TotalMilliseconds } | Measure-Object -Average).Average
+          Write-Host ("Average per event: fast hook {0:N0} ms, PowerShell hook {1:N0} ms" -f $fast, $slow)
+
       - name: Publish BatLedBlinky.exe (self-contained, single file)
         run: dotnet publish BatLedBlinky/BatLedBlinky.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o out
 

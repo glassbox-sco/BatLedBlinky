@@ -54,7 +54,7 @@ The app never chooses colours. LEDBlinky does, from what you set up in its **Con
 
 ## Events
 
-`game-start` and `game-end` are the two RetroBat script events confirmed to exist. The *experimental* option also installs `game-selected`, `system-selected`, `startup` and `quit` hooks (LEDBlinky events 9, 8, 1 and 2). If your RetroBat never fires events with those names they are simply ignored.
+BatLedBlinky installs hooks for six RetroBat script events: `game-start` and `game-end` (LEDBlinky game start and stop), `game-selected` and `system-selected` (LEDBlinky events 9 and 8, so your buttons follow what you highlight in the menus), and `startup` and `quit` (LEDBlinky events 1 and 2, for RetroBat opening and closing). All six work on the author's cabinet.
 
 ## If something doesn't work
 
@@ -71,6 +71,6 @@ dotnet publish BatLedBlinky/BatLedBlinky.csproj -c Release -r win-x64 --self-con
 dotnet run --project BatLedBlinky.SelfTest
 ```
 
-Version 0.1.7 (beta). Made in 2026 by Calum Roberts, built with Claude (see [CONTRIBUTORS](CONTRIBUTORS.md)). The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.7` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
+Version 0.1.8 (beta). Made in 2026 by Calum Roberts, built with Claude (see [CONTRIBUTORS](CONTRIBUTORS.md)). The version and author live in `Directory.Build.props`. To release, push a tag such as `v0.1.8` and the workflow attaches `BatLedBlinky.exe` to a GitHub release.
 
 Layout: `BatLedBlinky` is the window, `BatLedBlinky.Core` is the logic (install, config, log, test runner), `BatLedBlinky.SelfTest` checks it, `hook` holds the script RetroBat runs, `assets` holds the icon.

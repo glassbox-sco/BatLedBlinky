@@ -119,10 +119,8 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <CheckBox x:Name="ExperimentalBox" Margin="0,6,0,0"
-                          Content="Also install the experimental events (menu browsing, start-up, quit)"/>
-                <TextBlock Style="{StaticResource Muted}" Margin="28,4,0,0"
-                           Text="game-start and game-end are the confirmed ones. The others are harmless if your RetroBat never fires them."/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,10,0,0" TextWrapping="Wrap"
+                           Text="game-start and game-end light your buttons for a game. game-selected and system-selected follow what you highlight in the menus. startup and quit tell LEDBlinky when RetroBat opens and closes."/>
 
                 <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                   <Button x:Name="InstallButton" Style="{StaticResource AccentButton}" Content="Install / update hooks"

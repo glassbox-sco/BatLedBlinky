@@ -64,7 +64,6 @@ public partial class MainWindow : Window
 
         RetroBatBox.Text = _settings.RetroBatPath;
         LedBlinkyBox.Text = _settings.LedBlinkyExe;
-        ExperimentalBox.IsChecked = _settings.Experimental;
         TestSystemBox.Text = "mame";
         TestRomBox.Text = "sf2.zip";
 
@@ -95,7 +94,6 @@ public partial class MainWindow : Window
     {
         _settings.RetroBatPath = RetroBatPath;
         _settings.LedBlinkyExe = LedBlinkyBox.Text.Trim().Trim('"');
-        _settings.Experimental = ExperimentalBox.IsChecked == true;
         _settings.Save();
     }
 
@@ -244,7 +242,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var done = HookInstaller.Install(rb, exe, ExperimentalBox.IsChecked == true);
+            var done = HookInstaller.Install(rb, exe);
             SetStatus(ResultText, string.Join(Environment.NewLine, done) +
                 Environment.NewLine + Environment.NewLine + "Restart RetroBat for the hooks to take effect.", Good);
             SaveSettings();

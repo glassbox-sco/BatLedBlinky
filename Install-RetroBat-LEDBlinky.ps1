@@ -3,8 +3,8 @@
 
   What it does:
     * copies ledblinky-hook.ps1 and ledblinky-hook.json into  <RetroBat>\emulationstation\.emulationstation\scripts\_ledblinky\
-    * creates a tiny  ledblinky-nowait.bat  in the  game-start  and  game-end  script folders
-      (-Experimental also adds game-selected, system-selected, startup and quit)
+    * creates a tiny  ledblinky-nowait.bat  in the game-start, game-end, game-selected,
+      system-selected, startup and quit script folders
 
   Run it with Install.bat (double-click), or:
     powershell -ExecutionPolicy Bypass -File .\Install-RetroBat-LEDBlinky.ps1 -RetroBatPath C:\RetroBat -LEDBlinkyPath C:\LEDBlinky
@@ -13,7 +13,6 @@
 param(
     [string]$RetroBatPath = '',
     [string]$LEDBlinkyPath = '',
-    [switch]$Experimental,
     [switch]$Uninstall
 )
 
@@ -34,8 +33,7 @@ if (-not $RetroBatPath) {
 $scripts = Join-Path $RetroBatPath 'emulationstation\.emulationstation\scripts'
 $shared  = Join-Path $scripts '_ledblinky'
 
-$events = @('game-start', 'game-end')
-if ($Experimental) { $events += @('game-selected', 'system-selected', 'startup', 'quit') }
+$events = @('game-start', 'game-end', 'game-selected', 'system-selected', 'startup', 'quit')
 $allEvents = @('game-start', 'game-end', 'game-selected', 'system-selected', 'startup', 'quit')
 
 if ($Uninstall) {

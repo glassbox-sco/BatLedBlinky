@@ -9,10 +9,10 @@
 
       game start      LEDBlinky.exe "<rom>" "<emulator>"
       game stop       LEDBlinky.exe 4
-      game selected   LEDBlinky.exe 9 "<rom>" "<emulator>"     (experimental event)
-      list change     LEDBlinky.exe 8 "<emulator>"             (experimental event)
-      front end start LEDBlinky.exe 1                          (experimental event)
-      front end quit  LEDBlinky.exe 2                          (experimental event)
+      game selected   LEDBlinky.exe 9 "<rom>" "<emulator>"  
+      list change     LEDBlinky.exe 8 "<emulator>"          
+      front end start LEDBlinky.exe 1                       
+      front end quit  LEDBlinky.exe 2                       
 
   Colours and fallback colours are NOT handled here: they are defined in LEDBlinky itself
   (Controls Editor). This script only tells LEDBlinky what is starting.

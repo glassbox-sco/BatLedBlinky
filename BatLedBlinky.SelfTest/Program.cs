@@ -84,16 +84,15 @@ public static class Program
 
             Console.WriteLine("Install");
             var exe = Path.Combine(root, "LEDBlinky", "LEDBlinky.exe");
-            var log1 = HookInstaller.Install(rb, exe, experimental: false);
+            var log1 = HookInstaller.Install(rb, exe);
             Check(log1.Count > 0, "install reports what it did");
             Check(File.Exists(HookPaths.ScriptFile(rb)), "hook script written");
             Check(File.ReadAllText(HookPaths.ScriptFile(rb)) == script, "hook script matches the embedded copy");
             Check(File.Exists(HookPaths.ConfigFile(rb)), "config written");
             Check(HookConfig.Load(HookPaths.ConfigFile(rb)).LEDBlinkyExe == exe, "config holds the LEDBlinky path");
-            foreach (var e in HookPaths.CoreEvents)
+            Check(HookPaths.AllEvents.Length == 6, "six events are installed");
+            foreach (var e in HookPaths.AllEvents)
                 Check(File.Exists(HookPaths.WrapperFile(rb, e)), "wrapper installed for " + e);
-            foreach (var e in HookPaths.ExperimentalEvents)
-                Check(!File.Exists(HookPaths.WrapperFile(rb, e)), "no experimental wrapper for " + e);
             var wrapper = File.ReadAllText(HookPaths.WrapperFile(rb, "game-start"));
             Check(wrapper.Contains("-EventName game-start %*"), "wrapper passes the event name and all arguments");
             Check(wrapper.Contains(@"%~dp0..\_ledblinky\ledblinky-hook.ps1"), "wrapper points at the shared script");
@@ -107,19 +106,16 @@ public static class Program
             cfg.SystemToEmulator["mycore"] = "My Emulator";
             cfg.Save(HookPaths.ConfigFile(rb));
             var exe2 = Path.Combine(root, "elsewhere", "LEDBlinky.exe");
-            HookInstaller.Install(rb, exe2, experimental: true);
+            HookInstaller.Install(rb, exe2);
             var cfg2 = HookConfig.Load(HookPaths.ConfigFile(rb));
             Check(cfg2.SystemToEmulator.ContainsKey("mycore"), "custom mapping kept on update");
             Check(cfg2.LEDBlinkyExe == exe2, "LEDBlinky path updated on update");
             foreach (var e in HookPaths.AllEvents)
-                Check(File.Exists(HookPaths.WrapperFile(rb, e)), "wrapper installed (experimental on) for " + e);
-            HookInstaller.Install(rb, exe2, experimental: false);
-            foreach (var e in HookPaths.ExperimentalEvents)
-                Check(!File.Exists(HookPaths.WrapperFile(rb, e)), "experimental wrapper removed again for " + e);
+                Check(File.Exists(HookPaths.WrapperFile(rb, e)), "wrapper still installed after an update for " + e);
 
             Console.WriteLine("Corrupt config");
             File.WriteAllText(HookPaths.ConfigFile(rb), "{ this is not json");
-            var log2 = HookInstaller.Install(rb, exe, experimental: false);
+            var log2 = HookInstaller.Install(rb, exe);
             Check(File.Exists(HookPaths.ConfigFile(rb) + ".bad"), "corrupt config is backed up");
             Check(HookConfig.Load(HookPaths.ConfigFile(rb)).SystemToEmulator.ContainsKey("mame"), "corrupt config replaced by defaults");
             Check(log2.Any(l => l.Contains(".bad")), "user is told about the backup");
@@ -133,7 +129,7 @@ public static class Program
             Check(HookInstaller.Uninstall(Path.Combine(root, "nope")).Count == 0, "uninstall on a bad path does nothing");
 
             bool threw = false;
-            try { HookInstaller.Install(Path.Combine(root, "nope"), exe, false); } catch (InvalidOperationException) { threw = true; }
+            try { HookInstaller.Install(Path.Combine(root, "nope"), exe); } catch (InvalidOperationException) { threw = true; }
             Check(threw, "install into a non-RetroBat folder is refused");
 
             Console.WriteLine("Hook runner arguments");
@@ -162,23 +158,25 @@ public static class Program
 
             Console.WriteLine("Settings");
             var sp = Path.Combine(root, "settings", "settings.json");
-            new AppSettings { RetroBatPath = @"D:\RB", LedBlinkyExe = @"D:\LB\LEDBlinky.exe", Experimental = true }.Save(sp);
+            new AppSettings { RetroBatPath = @"D:\RB", LedBlinkyExe = @"D:\LB\LEDBlinky.exe" }.Save(sp);
             var s = AppSettings.Load(sp);
-            Check(s.RetroBatPath == @"D:\RB" && s.Experimental, "settings round trip");
+            Check(s.RetroBatPath == @"D:\RB" && s.LedBlinkyExe == @"D:\LB\LEDBlinky.exe", "settings round trip");
+            File.WriteAllText(sp, "{\"RetroBatPath\":\"D:\\\\RB\",\"Experimental\":true}");
+            Check(AppSettings.Load(sp).RetroBatPath == @"D:\RB", "an old settings file with the removed Experimental option still loads");
             File.WriteAllText(sp, "garbage");
             Check(AppSettings.Load(sp).RetroBatPath == "", "broken settings file gives defaults");
 
             Console.WriteLine("About info");
             var ver = AppInfo.GetVersion(typeof(AppInfo).Assembly);
             Check(System.Text.RegularExpressions.Regex.IsMatch(ver, @"^\d+\.\d+\.\d+$"), "version looks like 1.2.3 (got " + ver + ")");
-            Check(ver == "0.1.7", "version comes from Directory.Build.props (0.1.7)");
+            Check(ver == "0.1.8", "version comes from Directory.Build.props (0.1.8)");
             Check(AppInfo.Author == "Calum Roberts" && AppInfo.YearMade == 2026, "author and year are set");
             Check(AppInfo.Copyright == "\u00a9 2026 Calum Roberts", "copyright line");
             Check(AppInfo.Name == "BatLedBlinky", "app name");
             Check(AppInfo.IssuesUrl.EndsWith("/issues") && AppInfo.RepositoryUrl.StartsWith("https://github.com/"), "links look right");
 
             Console.WriteLine("Update check");
-            Check(UpdateChecker.IsNewer("v0.1.7", "0.1.4"), "v0.1.7 is newer than 0.1.4");
+            Check(UpdateChecker.IsNewer("v0.1.8", "0.1.4"), "v0.1.8 is newer than 0.1.4");
             Check(UpdateChecker.IsNewer("0.2.0", "0.1.9"), "0.2.0 is newer than 0.1.9");
             Check(UpdateChecker.IsNewer("v1.0.0", "0.9.9"), "1.0.0 is newer than 0.9.9");
             Check(!UpdateChecker.IsNewer("v0.1.4", "0.1.4"), "same version is not newer");

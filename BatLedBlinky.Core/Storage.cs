@@ -11,7 +11,6 @@ public sealed class AppSettings
 {
     public string RetroBatPath { get; set; } = "";
     public string LedBlinkyExe { get; set; } = "";
-    public bool Experimental { get; set; }
     public bool CheckForUpdates { get; set; } = true;
 
     public static string Dir =>

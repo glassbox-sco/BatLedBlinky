@@ -14,13 +14,12 @@ public static class HookPaths
     public const string ConfigName = "ledblinky-hook.json";
     public const string LogName = "ledblinky-hook.log";
 
-    /// <summary>The two RetroBat script events that are confirmed to exist.</summary>
-    public static readonly string[] CoreEvents = { "game-start", "game-end" };
-
-    /// <summary>Best-effort events: harmless if RetroBat never fires them.</summary>
-    public static readonly string[] ExperimentalEvents = { "game-selected", "system-selected", "startup", "quit" };
-
-    public static IEnumerable<string> AllEvents => CoreEvents.Concat(ExperimentalEvents);
+    /// <summary>
+    /// The RetroBat script events the hooks are installed for: a game starting and ending,
+    /// a game or system being selected while browsing, and RetroBat starting and quitting.
+    /// </summary>
+    public static readonly string[] AllEvents =
+        { "game-start", "game-end", "game-selected", "system-selected", "startup", "quit" };
 
     public static string ScriptsDir(string retroBat) =>
         Path.Combine(retroBat, "emulationstation", ".emulationstation", "scripts");
@@ -66,7 +65,7 @@ public static class HookInstaller
     });
 
     /// <summary>Installs or updates the hooks. Returns a human-readable list of what was done.</summary>
-    public static IReadOnlyList<string> Install(string retroBat, string ledBlinkyExe, bool experimental)
+    public static IReadOnlyList<string> Install(string retroBat, string ledBlinkyExe)
     {
         if (!LooksLikeRetroBat(retroBat))
             throw new InvalidOperationException(
@@ -111,26 +110,12 @@ public static class HookInstaller
             done.Add("Kept your existing settings.");
         }
 
-        var wanted = experimental ? HookPaths.AllEvents : HookPaths.CoreEvents.AsEnumerable();
-        foreach (var e in wanted)
+        foreach (var e in HookPaths.AllEvents)
         {
             var file = HookPaths.WrapperFile(retroBat, e);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             File.WriteAllText(file, WrapperContent(e), Encoding.ASCII);
             done.Add($"Installed hook for {e}.");
-        }
-
-        if (!experimental)
-        {
-            foreach (var e in HookPaths.ExperimentalEvents)
-            {
-                var file = HookPaths.WrapperFile(retroBat, e);
-                if (File.Exists(file))
-                {
-                    File.Delete(file);
-                    done.Add($"Removed the experimental hook for {e}.");
-                }
-            }
         }
 
         return done;
